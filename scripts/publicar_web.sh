@@ -20,9 +20,13 @@ CURL=/usr/bin/curl
 CONFIG="${UES_PANEL_ENV:-$HOME/.config/ues-rutas/panel.env}"
 SITIO="${URL_PUBLICA:-https://uesrutas.thunder053.com}"
 
-[ -f "$CONFIG" ] || { echo "Falta $CONFIG (ver cabecera del script)." >&2; exit 1; }
-# shellcheck disable=SC1090
-. "$CONFIG"
+# En la nube las variables PANEL_* llegan por el entorno; en la Mac, por el archivo.
+if [ -z "${PANEL_CLAVE:-}" ]; then
+  [ -f "$CONFIG" ] || { echo "Falta $CONFIG o las variables PANEL_* (ver cabecera)." >&2; exit 1; }
+  # shellcheck disable=SC1090
+  . "$CONFIG"
+fi
+: "${PANEL_URL:?falta PANEL_URL}" "${PANEL_SERVIDOR:?falta PANEL_SERVIDOR}" "${PANEL_CLAVE:?falta PANEL_CLAVE}"
 API="$PANEL_URL/api/client/servers/$PANEL_SERVIDOR"
 AUTH=(-H "Authorization: Bearer $PANEL_CLAVE" -H "Accept: application/json")
 

@@ -101,6 +101,11 @@ test/              pruebas unitarias y de widgets
 3. **Teselas sin conexión:** `python3 scripts/descargar_teselas.py`.
 4. **Íconos y splash:** `dart run flutter_launcher_icons` y `dart run flutter_native_splash:create`.
 
+## Trabajo con agentes
+
+Los turnos automáticos de desarrollo siguen las reglas de `docs/AGENTES.md`; el roadmap, la
+bitácora y los pendientes viven en el centro de control de Notion.
+
 ## Publicación web
 
 La web está en **https://uesrutas.thunder053.com** (servidor Pterodactyl de ThunderHost que sirve
