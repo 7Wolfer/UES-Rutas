@@ -452,7 +452,7 @@ class MotorRutas {
       if (llegada == null)
         PasoRuta(Icons.trip_origin, 'Sales de ${origen.nombre}')
       else
-        PasoRuta(Icons.directions_car_outlined,
+        PasoRuta(Icons.directions_car,
             'Llega al campus por el ${llegada.acceso.nombre}',
             distanciaM: llegada.distanciaRecta),
     ];

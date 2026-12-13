@@ -371,7 +371,7 @@ class _LlegarAlCampus extends StatelessWidget {
                   color: cs.primary.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.directions_car_outlined,
+                child: Icon(Icons.directions_car,
                     size: 20, color: cs.primary),
               ),
               const SizedBox(width: 12),

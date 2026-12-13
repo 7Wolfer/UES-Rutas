@@ -15,8 +15,10 @@
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
-# El curl del sistema (en algunas Mac el PATH trae primero uno viejo, p. ej. el de XAMPP).
+# Herramientas del sistema (en algunas Mac el PATH trae primero versiones viejas,
+# p. ej. las de XAMPP, que ni siquiera corren en Apple Silicon).
 CURL=/usr/bin/curl
+PERL=/usr/bin/perl
 CONFIG="${UES_PANEL_ENV:-$HOME/.config/ues-rutas/panel.env}"
 SITIO="${URL_PUBLICA:-https://uesrutas.thunder053.com}"
 
@@ -55,8 +57,24 @@ fi
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 ZIP="$TMP/web.zip"
-echo "▸ Empaquetando…"
-(cd "$RAIZ/build/web" && zip -qr "$ZIP" . -x '.DS_Store')
+
+# El hosting (Cloudflare) guarda los .js en caché 4 h: sin esto, quien ya abrió
+# el sitio seguiría viendo la versión anterior. index.html no se cachea, así
+# que basta con que apunte a URLs nuevas en cada publicación.
+COPIA="$TMP/web"
+cp -R "$RAIZ/build/web" "$COPIA"
+VERSION="$("$PERL" -MDigest::SHA=sha1_hex -0777 -ne 'print substr(sha1_hex($_), 0, 10)' \
+  "$COPIA/main.dart.js")"
+"$PERL" -pi -e "s/\"mainJsPath\":\"main\.dart\.js\"/\"mainJsPath\":\"main.dart.js?v=$VERSION\"/" \
+  "$COPIA/flutter_bootstrap.js"
+"$PERL" -pi -e "s/src=\"flutter_bootstrap\.js\"/src=\"flutter_bootstrap.js?v=$VERSION\"/" \
+  "$COPIA/index.html"
+grep -q "main.dart.js?v=$VERSION" "$COPIA/flutter_bootstrap.js" &&
+  grep -q "flutter_bootstrap.js?v=$VERSION" "$COPIA/index.html" ||
+  { echo "No se pudo versionar main.dart.js / flutter_bootstrap.js." >&2; exit 1; }
+
+echo "▸ Empaquetando (versión $VERSION)…"
+(cd "$COPIA" && zip -qr "$ZIP" . -x '.DS_Store')
 
 echo "▸ Preparando carpeta temporal en el servidor…"
 existe web_nuevo && api POST /files/delete '{"root":"/","files":["web_nuevo"]}' >/dev/null
