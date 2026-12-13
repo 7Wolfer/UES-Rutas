@@ -19,8 +19,7 @@ class DocenteScreen extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
 
     return data.when(
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => const Scaffold(body: SafeArea(child: EsqueletoPantalla())),
       error: (e, _) => Scaffold(
         appBar: AppBar(),
         body: const EstadoVacio(

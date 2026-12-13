@@ -203,6 +203,36 @@ class _EsqueletoCargaState extends State<EsqueletoCarga>
   }
 }
 
+/// Marcador de posición de una pantalla completa mientras carga el campus:
+/// reemplaza al spinner con bloques que anticipan el contenido.
+class EsqueletoPantalla extends StatelessWidget {
+  const EsqueletoPantalla({super.key, this.filas = 4});
+
+  final int filas;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Cargando',
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const EsqueletoCarga(ancho: 180, alto: 22),
+            const SizedBox(height: 16),
+            for (var i = 0; i < filas; i++) ...[
+              const EsqueletoCarga(alto: 56, radio: 16),
+              const SizedBox(height: 12),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Insignia "Accesible" para espacios sin barreras.
 class PastillaAccesible extends StatelessWidget {
   const PastillaAccesible({super.key, this.compacta = false});

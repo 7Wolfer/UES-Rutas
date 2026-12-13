@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/animaciones.dart';
+import '../../core/hapticos.dart';
 import '../../core/movimiento.dart';
 import '../../data/avisos.dart';
 import '../../data/models.dart';
@@ -141,7 +142,7 @@ class _MapaHomeScreenState extends ConsumerState<MapaHomeScreen>
 
     return Scaffold(
       body: dataAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SafeArea(child: EsqueletoPantalla()),
         error: (e, _) => const EstadoVacio(
           icono: Icons.cloud_off_outlined,
           titulo: 'No pudimos cargar el campus',
@@ -160,6 +161,7 @@ class _MapaHomeScreenState extends ConsumerState<MapaHomeScreen>
                   null => null,
                 },
                 onTapLugar: (l) {
+                  ref.read(hapticosProvider).sentir(EventoHaptico.pin);
                   ref.read(lugarSeleccionadoProvider.notifier).state = l.id;
                   _centrarEn(l);
                   _sheetKey.currentState?.medio();

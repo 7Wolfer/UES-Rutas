@@ -326,10 +326,7 @@ class _Directorio extends ConsumerWidget {
     final todos = ref.watch(directorioProvider);
     final filtro = ref.watch(categoriaRapidaProvider);
     if (todos.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(40),
-        child: Center(child: CircularProgressIndicator()),
-      );
+      return const EsqueletoPantalla(filas: 3);
     }
 
     final cs = Theme.of(context).colorScheme;

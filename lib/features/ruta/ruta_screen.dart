@@ -111,8 +111,8 @@ class _RutaScreenState extends ConsumerState<RutaScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _camara.encuadrar(CameraFit.bounds(
-        bounds:
-            LatLngBounds.fromPoints(ruta.puntos.map((p) => p.toLatLng()).toList()),
+        bounds: LatLngBounds.fromPoints(
+            ruta.puntos.map((p) => p.toLatLng()).toList()),
         padding: const EdgeInsets.all(56),
         maxZoom: 18.5,
       ));
@@ -145,7 +145,7 @@ class _RutaScreenState extends ConsumerState<RutaScreen>
         ],
       ),
       body: data.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const EsqueletoPantalla(),
         error: (e, _) => const EstadoVacio(
           icono: Icons.cloud_off_outlined,
           titulo: 'No pudimos cargar el campus',
@@ -206,11 +206,7 @@ class _RutaScreenState extends ConsumerState<RutaScreen>
                         titulo: 'Ya estás en tu destino',
                       )
                     else if (ruta == null)
-                      const Center(
-                          child: Padding(
-                        padding: EdgeInsets.all(24),
-                        child: CircularProgressIndicator(),
-                      ))
+                      const EsqueletoPantalla(filas: 2)
                     else if (ruta.sinRuta)
                       const EstadoVacio(
                         icono: Icons.error_outline,
@@ -250,13 +246,15 @@ class _RutaScreenState extends ConsumerState<RutaScreen>
         children: [
           _Metrica(
             icono: Icons.straighten,
-            valor: '${ruta.distancia.round()} m',
+            valor: ruta.distancia,
+            formatear: (v) => '${v.round()} m',
             etiqueta: llegada == null ? 'Distancia' : 'Dentro del campus',
           ),
           const SizedBox(width: 12),
           _Metrica(
             icono: Icons.schedule,
-            valor: duracionLegible(ruta.duracionEstimada),
+            valor: ruta.duracionEstimada.inSeconds.toDouble(),
+            formatear: (v) => duracionLegible(Duration(seconds: v.round())),
             etiqueta: 'Caminando',
           ),
         ],
@@ -465,9 +463,13 @@ class _LlegarAlCampus extends StatelessWidget {
 
 class _Metrica extends StatelessWidget {
   const _Metrica(
-      {required this.icono, required this.valor, required this.etiqueta});
+      {required this.icono,
+      required this.valor,
+      required this.formatear,
+      required this.etiqueta});
   final IconData icono;
-  final String valor;
+  final double valor;
+  final String Function(double v) formatear;
   final String etiqueta;
 
   @override
@@ -481,7 +483,10 @@ class _Metrica extends StatelessWidget {
           children: [
             Icon(icono, size: 18, color: cs.onSurfaceVariant),
             const SizedBox(height: 6),
-            Text(valor, style: Theme.of(context).textTheme.titleMedium),
+            NumeroAnimado(
+                valor: valor,
+                formatear: formatear,
+                estilo: Theme.of(context).textTheme.titleMedium),
             Text(etiqueta,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: cs.onSurfaceVariant,

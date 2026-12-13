@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/compartir.dart';
+import '../../core/hapticos.dart';
 import '../../data/providers.dart';
 import '../../design_system/widgets.dart';
 import '../mapa/mapa_campus.dart';
@@ -33,8 +34,7 @@ class _EspacioScreenState extends ConsumerState<EspacioScreen> {
     final cs = Theme.of(context).colorScheme;
 
     return data.when(
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => const Scaffold(body: SafeArea(child: EsqueletoPantalla())),
       error: (e, _) => Scaffold(
         appBar: AppBar(),
         body: const EstadoVacio(
@@ -116,7 +116,10 @@ class _EspacioScreenState extends ConsumerState<EspacioScreen> {
               ],
               const SizedBox(height: 20),
               FilledButton.icon(
-                onPressed: () => context.push('/ruta?destino=${l.id}'),
+                onPressed: () {
+                  ref.read(hapticosProvider).sentir(EventoHaptico.iniciar);
+                  context.push('/ruta?destino=${l.id}');
+                },
                 icon: const Icon(Icons.directions_walk),
                 label: const Text('Cómo llegar'),
               ),

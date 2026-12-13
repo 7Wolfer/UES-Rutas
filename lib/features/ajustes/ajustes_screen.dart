@@ -64,6 +64,13 @@ class AjustesScreen extends ConsumerWidget {
             title: const Text('Alto contraste'),
             subtitle: const Text('Aumenta el contraste de bordes y texto.'),
           ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: s.vibracion,
+            onChanged: ctrl.setVibracion,
+            title: const Text('Vibración'),
+            subtitle: const Text('Respuesta táctil al elegir lugares y rutas.'),
+          ),
           const SizedBox(height: 24),
           const EncabezadoSeccion('Cuenta'),
           const SizedBox(height: 8),
