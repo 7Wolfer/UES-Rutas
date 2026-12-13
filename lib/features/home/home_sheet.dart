@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/brand.dart';
 import '../../core/compartir.dart';
+import '../../core/movimiento.dart';
 import '../../data/busqueda.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
@@ -99,32 +100,53 @@ class HomeSheetState extends ConsumerState<HomeSheet> {
           shadowColor: Colors.black38,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
           clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              const HandleHoja(),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                child: CampoBusqueda(
-                  controller: _buscar,
-                  hintText: '¿A dónde vas en el campus?',
-                  onChanged: _alBuscar,
+          // Un solo CustomScrollView: la cabecera (asa + buscador) queda fija y
+          // arrastrarla mueve la hoja; el contenido cambia con una transición.
+          child: CustomScrollView(
+            controller: scrollController,
+            slivers: [
+              PinnedHeaderSliver(
+                child: ColoredBox(
+                  color: cs.surface,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const HandleHoja(),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                        child: CampoBusqueda(
+                          controller: _buscar,
+                          hintText: '¿A dónde vas en el campus?',
+                          onChanged: _alBuscar,
+                        ),
+                      ),
+                      Divider(height: 1, color: cs.outlineVariant),
+                    ],
+                  ),
                 ),
               ),
-              Divider(height: 1, color: cs.outlineVariant),
-              Expanded(
-                child: seleccionado != null
-                    ? _FichaLugar(
-                        lugar: seleccionado,
-                        scrollController: scrollController,
-                      )
-                    : consulta.trim().isNotEmpty
-                        ? _Resultados(
-                            scrollController: scrollController,
-                            onElegir: _elegir)
-                        : _Directorio(
-                            scrollController: scrollController,
-                            onElegir: _elegir,
-                          ),
+              SliverToBoxAdapter(
+                child: AnimatedSwitcher(
+                  duration: Movimiento.de(context, Movimiento.media),
+                  transitionBuilder: TransicionesUes.fadeThrough,
+                  layoutBuilder: (actual, anteriores) => Stack(
+                    alignment: Alignment.topCenter,
+                    children: [...anteriores, if (actual != null) actual],
+                  ),
+                  child: seleccionado != null
+                      ? _FichaLugar(
+                          key: ValueKey('ficha-${seleccionado.id}'),
+                          lugar: seleccionado,
+                        )
+                      : consulta.trim().isNotEmpty
+                          ? _Resultados(
+                              key: const ValueKey('resultados'),
+                              onElegir: _elegir)
+                          : _Directorio(
+                              key: const ValueKey('directorio'),
+                              onElegir: _elegir,
+                            ),
+                ),
               ),
             ],
           ),
@@ -135,92 +157,94 @@ class HomeSheetState extends ConsumerState<HomeSheet> {
 }
 
 class _FichaLugar extends ConsumerWidget {
-  const _FichaLugar({required this.lugar, required this.scrollController});
+  const _FichaLugar({super.key, required this.lugar});
   final Lugar lugar;
-  final ScrollController scrollController;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
-    return ListView(
-      controller: scrollController,
+    return Padding(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
-      children: [
-        Row(
-          children: [
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: lugar.categoria.color.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(13),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: lugar.categoria.color.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child:
+                    Icon(lugar.categoria.icono, color: lugar.categoria.color),
               ),
-              child: Icon(lugar.categoria.icono, color: lugar.categoria.color),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(lugar.nombre,
-                      style: Theme.of(context).textTheme.titleLarge),
-                  Text(lugar.categoria.etiqueta,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: cs.onSurfaceVariant,
-                          )),
-                ],
-              ),
-            ),
-            Builder(
-              builder: (context) => IconButton(
-                icon: const Icon(Icons.ios_share),
-                tooltip: 'Compartir',
-                onPressed: () => compartir(
-                  context,
-                  titulo: '${lugar.nombre} — UES Rutas',
-                  ruta: '/espacio/${lugar.id}',
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(lugar.nombre,
+                        style: Theme.of(context).textTheme.titleLarge),
+                    Text(lugar.categoria.etiqueta,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            )),
+                  ],
                 ),
               ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.close),
-              tooltip: 'Cerrar',
-              onPressed: () =>
-                  ref.read(lugarSeleccionadoProvider.notifier).state = null,
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        if (lugar.accesible) const PastillaAccesible(),
-        if (lugar.descripcion.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Text(lugar.descripcion, style: Theme.of(context).textTheme.bodyLarge),
-        ],
-        const SizedBox(height: 20),
-        Row(
-          children: [
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: () => context.push('/ruta?destino=${lugar.id}'),
-                icon: const Icon(Icons.directions_walk),
-                label: const Text('Cómo llegar'),
+              Builder(
+                builder: (context) => IconButton(
+                  icon: const Icon(Icons.ios_share),
+                  tooltip: 'Compartir',
+                  onPressed: () => compartir(
+                    context,
+                    titulo: '${lugar.nombre} — UES Rutas',
+                    ruta: '/espacio/${lugar.id}',
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            OutlinedButton(
-              onPressed: () => context.push('/espacio/${lugar.id}'),
-              child: const Text('Ficha'),
-            ),
+              IconButton(
+                icon: const Icon(Icons.close),
+                tooltip: 'Cerrar',
+                onPressed: () =>
+                    ref.read(lugarSeleccionadoProvider.notifier).state = null,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (lugar.accesible) const PastillaAccesible(),
+          if (lugar.descripcion.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(lugar.descripcion,
+                style: Theme.of(context).textTheme.bodyLarge),
           ],
-        ),
-      ],
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: () => context.push('/ruta?destino=${lugar.id}'),
+                  icon: const Icon(Icons.directions_walk),
+                  label: const Text('Cómo llegar'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              OutlinedButton(
+                onPressed: () => context.push('/espacio/${lugar.id}'),
+                child: const Text('Ficha'),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _Resultados extends ConsumerWidget {
-  const _Resultados({required this.scrollController, required this.onElegir});
-  final ScrollController scrollController;
+  const _Resultados({super.key, required this.onElegir});
   final ValueChanged<Lugar> onElegir;
 
   @override
@@ -234,100 +258,108 @@ class _Resultados extends ConsumerWidget {
         descripcion: 'Prueba con otro término.',
       );
     }
-    return ListView.separated(
-      controller: scrollController,
+    return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-      itemCount: resultados.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 6),
-      itemBuilder: (context, i) {
-        final r = resultados[i];
-        return ListTile(
-          leading: CircleAvatar(
-            backgroundColor: r.color.withValues(alpha: 0.14),
-            child: Icon(r.icono, color: r.color, size: 20),
-          ),
-          title: Text(r.titulo, maxLines: 1, overflow: TextOverflow.ellipsis),
-          subtitle: Text(r.subtitulo),
-          onTap: () {
-            if (r.tipo == TipoResultado.docente) {
-              context.push('/docente/${r.id}');
-            } else {
-              final l = data?.lugar(r.id);
-              if (l != null) onElegir(l);
-            }
-          },
-        );
+      child: Column(
+        children: [
+          for (var i = 0; i < resultados.length; i++) ...[
+            if (i > 0) const SizedBox(height: 6),
+            _filaResultado(context, resultados[i], data),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _filaResultado(
+      BuildContext context, ResultadoBusqueda r, CampusData? data) {
+    return ListTile(
+      leading: CircleAvatar(
+        backgroundColor: r.color.withValues(alpha: 0.14),
+        child: Icon(r.icono, color: r.color, size: 20),
+      ),
+      title: Text(r.titulo, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text(r.subtitulo),
+      onTap: () {
+        if (r.tipo == TipoResultado.docente) {
+          context.push('/docente/${r.id}');
+        } else {
+          final l = data?.lugar(r.id);
+          if (l != null) onElegir(l);
+        }
       },
     );
   }
 }
 
 class _Directorio extends ConsumerWidget {
-  const _Directorio({required this.scrollController, required this.onElegir});
-  final ScrollController scrollController;
+  const _Directorio({super.key, required this.onElegir});
   final ValueChanged<Lugar> onElegir;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(directorioProvider);
     if (items.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const Padding(
+        padding: EdgeInsets.all(40),
+        child: Center(child: CircularProgressIndicator()),
+      );
     }
 
     final cs = Theme.of(context).colorScheme;
 
-    return ListView.builder(
-      controller: scrollController,
+    return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-      itemCount: items.length + 1,
-      itemBuilder: (context, i) {
-        if (i == items.length) {
-          return Padding(
+      child: Column(
+        children: [
+          for (final it in items)
+            if (it is CategoriaMapa)
+              Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 6),
+                child: Row(
+                  children: [
+                    Icon(it.icono, size: 18, color: it.color),
+                    const SizedBox(width: 8),
+                    Text(it.etiqueta.toUpperCase(),
+                        style:
+                            Theme.of(context).textTheme.labelMedium?.copyWith(
+                                  letterSpacing: 1,
+                                  fontWeight: FontWeight.w700,
+                                  color: cs.onSurfaceVariant,
+                                )),
+                  ],
+                ),
+              )
+            else
+              _filaLugar(it as Lugar),
+          Padding(
             padding: const EdgeInsets.only(top: 16),
-            child: Center(
-              child: Text('Datos de prueba · el catálogo real llega después',
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: cs.onSurfaceVariant)),
-            ),
-          );
-        }
-        final it = items[i];
-        if (it is CategoriaMapa) {
-          return Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 6),
-            child: Row(
-              children: [
-                Icon(it.icono, size: 18, color: it.color),
-                const SizedBox(width: 8),
-                Text(it.etiqueta.toUpperCase(),
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          letterSpacing: 1,
-                          fontWeight: FontWeight.w700,
-                          color: cs.onSurfaceVariant,
-                        )),
-              ],
-            ),
-          );
-        }
-        final l = it as Lugar;
-        return ListTile(
-          dense: true,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-          leading: Container(
-            width: 10,
-            height: 10,
-            decoration:
-                BoxDecoration(color: l.categoria.color, shape: BoxShape.circle),
+            child: Text('Datos de prueba · el catálogo real llega después',
+                style: Theme.of(context)
+                    .textTheme
+                    .bodySmall
+                    ?.copyWith(color: cs.onSurfaceVariant)),
           ),
-          title: Text(l.nombre),
-          trailing: l.accesible
-              ? const Icon(Icons.accessible, size: 16, color: Color(0xFF2457A6))
-              : null,
-          onTap: () => onElegir(l),
-        );
-      },
+        ],
+      ),
+    );
+  }
+
+  Widget _filaLugar(Lugar l) {
+    return ListTile(
+      dense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+      leading: Container(
+        width: 10,
+        height: 10,
+        decoration:
+            BoxDecoration(color: l.categoria.color, shape: BoxShape.circle),
+      ),
+      title: Text(l.nombre),
+      trailing: l.accesible
+          ? const Icon(Icons.accessible, size: 16, color: Color(0xFF2457A6))
+          : null,
+      onTap: () => onElegir(l),
     );
   }
 }
