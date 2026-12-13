@@ -80,14 +80,15 @@ class _BusquedaScreenState extends ConsumerState<BusquedaScreen> {
                   itemCount: resultados.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 8),
                   itemBuilder: (context, i) =>
-                      _FilaResultado(resultado: resultados[i]),
+                      FilaResultadoBusqueda(resultado: resultados[i]),
                 ),
     );
   }
 }
 
-class _FilaResultado extends StatelessWidget {
-  const _FilaResultado({required this.resultado});
+/// Fila de resultado de búsqueda (lugar o docente) que abre su ficha.
+class FilaResultadoBusqueda extends StatelessWidget {
+  const FilaResultadoBusqueda({super.key, required this.resultado});
 
   final ResultadoBusqueda resultado;
 

@@ -17,8 +17,8 @@ void main() {
   test('nodo y arista más cercanos coinciden con la fuerza bruta', () {
     final azar = math.Random(11);
     for (var i = 0; i < 2000; i++) {
-      final p = PuntoXY((azar.nextDouble() - .5) * 700,
-          (azar.nextDouble() - .5) * 500);
+      final p = PuntoXY(
+          (azar.nextDouble() - .5) * 700, (azar.nextDouble() - .5) * 500);
 
       var mejorN = -1;
       var mejorDn = double.infinity;

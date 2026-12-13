@@ -86,7 +86,11 @@ void main() {
     });
 
     test('punto a cierta distancia sobre la polilínea', () {
-      final pts = [const PuntoXY(0, 0), const PuntoXY(10, 0), const PuntoXY(10, 10)];
+      final pts = [
+        const PuntoXY(0, 0),
+        const PuntoXY(10, 0),
+        const PuntoXY(10, 10)
+      ];
       final acum = acumulados(pts);
       expect(acum.last, 20);
       final m = puntoEnDistancia(pts, acum, 15);

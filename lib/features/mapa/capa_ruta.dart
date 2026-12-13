@@ -175,8 +175,8 @@ class _CapaRutaState extends State<CapaRuta>
           ));
         }
         final inicio = _pts.first;
-        final escalaInicio = Curves.easeOutBack
-            .transform((_c.value * 4).clamp(0.0, 1.0));
+        final escalaInicio =
+            Curves.easeOutBack.transform((_c.value * 4).clamp(0.0, 1.0));
         return Stack(
           fit: StackFit.expand,
           children: [

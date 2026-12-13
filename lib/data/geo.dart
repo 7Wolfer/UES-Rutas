@@ -53,7 +53,8 @@ class PuntoXY {
 @immutable
 class GeoLocal {
   GeoLocal(this.origen)
-      : _kx = math.cos(origen.lat * math.pi / 180) * radioTierraM * math.pi / 180,
+      : _kx =
+            math.cos(origen.lat * math.pi / 180) * radioTierraM * math.pi / 180,
         _ky = radioTierraM * math.pi / 180;
 
   final Punto origen;
@@ -66,7 +67,8 @@ class GeoLocal {
   PuntoXY latLngAXY(double lat, double lng) =>
       PuntoXY((lng - origen.lng) * _kx, (lat - origen.lat) * _ky);
 
-  Punto aPunto(PuntoXY p) => Punto(origen.lat + p.y / _ky, origen.lng + p.x / _kx);
+  Punto aPunto(PuntoXY p) =>
+      Punto(origen.lat + p.y / _ky, origen.lng + p.x / _kx);
 }
 
 /// Rumbo de `a` hacia `b` en grados, desde el norte y en sentido horario
@@ -178,7 +180,10 @@ List<int> douglasPeucker(
   for (var c = 0; c < cortes.length - 1; c++) {
     tramo(cortes[c], cortes[c + 1]);
   }
-  return [for (var i = 0; i < n; i++) if (guardar[i]) i];
+  return [
+    for (var i = 0; i < n; i++)
+      if (guardar[i]) i
+  ];
 }
 
 /// ¿`p` está dentro del polígono? (regla par-impar; el anillo puede venir
@@ -201,8 +206,8 @@ double distanciaAPoligono(PuntoXY p, List<PuntoXY> poli) {
   if (puntoEnPoligono(p, poli)) return 0;
   var min = double.infinity;
   for (var i = 0; i < poli.length; i++) {
-    final d = proyectarEnSegmento(p, poli[i], poli[(i + 1) % poli.length])
-        .distancia;
+    final d =
+        proyectarEnSegmento(p, poli[i], poli[(i + 1) % poli.length]).distancia;
     if (d < min) min = d;
   }
   return min;
@@ -215,7 +220,9 @@ PuntoXY centroide(List<PuntoXY> poli) {
     x += p.x;
     y += p.y;
   }
-  return poli.isEmpty ? const PuntoXY(0, 0) : PuntoXY(x / poli.length, y / poli.length);
+  return poli.isEmpty
+      ? const PuntoXY(0, 0)
+      : PuntoXY(x / poli.length, y / poli.length);
 }
 
 /// ¿Se cruzan (propiamente) los segmentos p1–p2 y p3–p4?

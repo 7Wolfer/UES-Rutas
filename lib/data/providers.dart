@@ -209,9 +209,8 @@ class EstiloMapaController extends Notifier<EstiloMapa> {
   }
 }
 
-final estiloMapaProvider =
-    NotifierProvider<EstiloMapaController, EstiloMapa>(
-        EstiloMapaController.new);
+final estiloMapaProvider = NotifierProvider<EstiloMapaController, EstiloMapa>(
+    EstiloMapaController.new);
 
 // --- Filtro de pines por categoría ---
 
@@ -223,7 +222,8 @@ class CategoriasOcultasController extends Notifier<Set<CategoriaMapa>> {
 
   @override
   Set<CategoriaMapa> build() {
-    final guardadas = ref.read(sharedPrefsProvider).getStringList(_k) ?? const [];
+    final guardadas =
+        ref.read(sharedPrefsProvider).getStringList(_k) ?? const [];
     return {
       for (final n in guardadas)
         for (final c in CategoriaMapa.values)

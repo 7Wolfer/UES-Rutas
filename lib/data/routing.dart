@@ -291,7 +291,8 @@ class MotorRutas {
   }
 
   /// Cómo se entra (o sale) del grafo para un lugar o un punto libre.
-  _Extremo? _extremo(Lugar l, {required bool accesible, required bool esDestino}) {
+  _Extremo? _extremo(Lugar l,
+      {required bool accesible, required bool esDestino}) {
     // 1) Lugar del catálogo: su(s) nodo(s) de entrada.
     final entradas = geo.nodosPorLugar[l.id];
     if (entradas != null && entradas.isNotEmpty) {
@@ -605,7 +606,8 @@ class _Extremo {
 
   /// Puntos antes del primer nodo, cada uno con el tipo del tramo que llega a
   /// él (el primero no lleva tramo previo).
-  List<(Punto, TipoArista)> prefijo(int nodo) => _camino?.call(nodo) ?? const [];
+  List<(Punto, TipoArista)> prefijo(int nodo) =>
+      _camino?.call(nodo) ?? const [];
 
   /// Puntos después del último nodo (orden inverso al del prefijo).
   List<(Punto, TipoArista)> sufijo(int nodo) {

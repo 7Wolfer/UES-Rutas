@@ -46,8 +46,8 @@ class CampusGeo {
       aristaB[e] = indicePorId[aristas[e].b]!;
       aristaTipo[e] = aristas[e].tipo.index;
     }
-    indice = IndiceEspacial(
-        x: nodoX, y: nodoY, aristaA: aristaA, aristaB: aristaB);
+    indice =
+        IndiceEspacial(x: nodoX, y: nodoY, aristaA: aristaA, aristaB: aristaB);
 
     for (final l in data.lugares) {
       final poli = l.poligono;

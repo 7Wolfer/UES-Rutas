@@ -53,7 +53,8 @@ class CampusCrudo {
 /// Convierte los JSON del campus en modelos. Es una función de nivel superior
 /// para poder correrla con `compute`.
 CampusData parsearCampus(CampusCrudo c) {
-  final info = CampusInfo.fromJson(jsonDecode(c.campus) as Map<String, dynamic>);
+  final info =
+      CampusInfo.fromJson(jsonDecode(c.campus) as Map<String, dynamic>);
   final lugares = (jsonDecode(c.lugares) as List)
       .map((e) => Lugar.fromJson(e as Map<String, dynamic>))
       .toList();

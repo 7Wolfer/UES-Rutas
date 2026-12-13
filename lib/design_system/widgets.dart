@@ -154,7 +154,9 @@ class _EsqueletoCargaState extends State<EsqueletoCarga>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (Movimiento.buclesPermitidos(context) && !_c.isAnimating && _ciclos < 6) {
+    if (Movimiento.buclesPermitidos(context) &&
+        !_c.isAnimating &&
+        _ciclos < 6) {
       _c
         ..addStatusListener(_alTerminar)
         ..forward(from: 0);
@@ -443,110 +445,76 @@ class EstadoVacio extends StatelessWidget {
   }
 }
 
-/// Botón circular elevado para controles flotantes sobre el mapa.
-class BotonCircularMapa extends StatelessWidget {
-  const BotonCircularMapa({
-    super.key,
+/// Un control de la cápsula del mapa (ver [GrupoControlesMapa]).
+@immutable
+class ControlMapa {
+  const ControlMapa({
     required this.icon,
+    required this.tooltip,
     required this.onTap,
-    this.tooltip,
     this.activo = false,
     this.cargando = false,
   });
 
   final IconData icon;
+  final String tooltip;
   final VoidCallback onTap;
-  final String? tooltip;
   final bool activo;
   final bool cargando;
+}
+
+/// Controles del mapa agrupados en una sola cápsula vertical (filtro, vista,
+/// mi ubicación), en lugar de botones redondos sueltos.
+class GrupoControlesMapa extends StatelessWidget {
+  const GrupoControlesMapa({super.key, required this.controles});
+
+  final List<ControlMapa> controles;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final w = Material(
-      color: activo ? cs.primary : cs.surface,
-      shape: const CircleBorder(),
-      elevation: 3,
-      shadowColor: Colors.black26,
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: cargando ? null : onTap,
-        child: SizedBox(
-          width: 48,
-          height: 48,
-          child: AnimatedSwitcher(
-            duration: Movimiento.de(context, Movimiento.rapida),
-            transitionBuilder: TransicionesUes.fadeThrough,
-            child: cargando
-                ? const Padding(
-                    key: ValueKey('cargando'),
-                    padding: EdgeInsets.all(13),
-                    child: CircularProgressIndicator(strokeWidth: 2.4),
-                  )
-                : Icon(icon,
-                    key: ValueKey(icon),
-                    size: 22,
-                    color: activo ? cs.onPrimary : cs.onSurfaceVariant),
-          ),
-        ),
-      ),
-    );
-    final conPresion = Presionable(child: w);
-    return tooltip == null
-        ? conPresion
-        : Tooltip(message: tooltip!, child: conPresion);
-  }
-}
-
-/// Pastilla de acción principal (barra superior del mapa).
-class PastillaAccion extends StatelessWidget {
-  const PastillaAccion({
-    super.key,
-    required this.label,
-    required this.icon,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Presionable(child: _pastilla());
-  }
-
-  Widget _pastilla() {
     return Material(
-      color: UesBrand.naranja,
-      borderRadius: BorderRadius.circular(999),
-      elevation: 3,
-      shadowColor: Colors.black26,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(999),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 20, color: const Color(0xFF2A1200)),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFF2A1200),
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
+      color: cs.surface,
+      elevation: 4,
+      shadowColor: Colors.black38,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (i, c) in controles.indexed) ...[
+            if (i > 0)
+              Container(width: 24, height: 1, color: cs.outlineVariant),
+            Tooltip(
+              message: c.tooltip,
+              child: InkWell(
+                onTap: c.cargando ? null : c.onTap,
+                child: AnimatedContainer(
+                  duration: Movimiento.de(context, Movimiento.rapida),
+                  width: 48,
+                  height: 48,
+                  color: c.activo
+                      ? cs.primary.withValues(alpha: 0.14)
+                      : Colors.transparent,
+                  child: AnimatedSwitcher(
+                    duration: Movimiento.de(context, Movimiento.rapida),
+                    transitionBuilder: TransicionesUes.fadeThrough,
+                    child: c.cargando
+                        ? const Padding(
+                            key: ValueKey('cargando'),
+                            padding: EdgeInsets.all(14),
+                            child: CircularProgressIndicator(strokeWidth: 2.4),
+                          )
+                        : Icon(c.icon,
+                            key: ValueKey(c.icon),
+                            size: 22,
+                            color: c.activo ? cs.primary : cs.onSurfaceVariant),
                   ),
                 ),
               ),
-            ],
-          ),
-        ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -566,32 +534,6 @@ class HandleHoja extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.outlineVariant,
           borderRadius: BorderRadius.circular(999),
-        ),
-      ),
-    );
-  }
-}
-
-/// Insignia numérica (badge) para el drawer.
-class Badge2 extends StatelessWidget {
-  const Badge2(this.count, {super.key});
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    if (count <= 0) return const SizedBox.shrink();
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: UesBrand.error,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        count > 99 ? '99+' : '$count',
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
         ),
       ),
     );

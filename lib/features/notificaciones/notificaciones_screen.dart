@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/animaciones.dart';
 import '../../core/brand.dart';
 import '../../data/avisos.dart';
 import '../../data/providers.dart';
@@ -18,7 +19,7 @@ class NotificacionesScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notificaciones'),
+        title: const Text('Avisos'),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings_outlined),
@@ -60,9 +61,12 @@ class NotificacionesScreen extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                   itemCount: avisos.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  itemBuilder: (context, i) => _AvisoCard(
-                    aviso: avisos[i],
-                    leido: leidos.contains(avisos[i].id),
+                  itemBuilder: (context, i) => AparicionEscalonada(
+                    indice: i,
+                    child: _AvisoCard(
+                      aviso: avisos[i],
+                      leido: leidos.contains(avisos[i].id),
+                    ),
                   ),
                 ),
               ),
@@ -98,27 +102,40 @@ class _AvisoCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: aviso.categoria.color.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(aviso.categoria.icono,
-                        size: 13, color: aviso.categoria.color),
-                    const SizedBox(width: 4),
-                    Text(aviso.categoria.etiqueta,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: aviso.categoria.color,
-                              fontWeight: FontWeight.w700,
-                            )),
-                  ],
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: aviso.categoria.color.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(aviso.categoria.icono,
+                            size: 13, color: aviso.categoria.color),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(aviso.categoria.etiqueta,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .labelSmall
+                                  ?.copyWith(
+                                    color: aviso.categoria.color,
+                                    fontWeight: FontWeight.w700,
+                                  )),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Text(fecha,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color: cs.onSurfaceVariant,

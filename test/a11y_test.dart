@@ -16,8 +16,10 @@ import 'package:ues_rutas/design_system/widgets.dart';
 import 'package:ues_rutas/features/ajustes/ajustes_screen.dart';
 import 'package:ues_rutas/features/ajustes/settings_controller.dart';
 import 'package:ues_rutas/features/credencializacion/credencializacion_screen.dart';
+import 'package:ues_rutas/features/explorar/explorar_screen.dart';
 import 'package:ues_rutas/features/home/filtro_categorias_sheet.dart';
 import 'package:ues_rutas/features/notificaciones/notificaciones_screen.dart';
+import 'package:ues_rutas/features/perfil/perfil_screen.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -35,7 +37,8 @@ void main() {
     teselas = (jsonDecode(raw) as List).cast<String>().toSet();
   });
 
-  Future<void> bombear(WidgetTester tester, Widget pantalla) async {
+  Future<void> bombear(WidgetTester tester, Widget pantalla,
+      {bool oscuro = false}) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -44,7 +47,7 @@ void main() {
           teselasBundledProvider.overrideWithValue(teselas),
         ],
         child: MaterialApp(
-          theme: UesTheme.light,
+          theme: oscuro ? UesTheme.dark : UesTheme.light,
           locale: const Locale('es'),
           supportedLocales: const [Locale('es')],
           localizationsDelegates: const [
@@ -61,6 +64,31 @@ void main() {
   }
 
   group('directrices de accesibilidad', () {
+    for (final oscuro in [false, true]) {
+      final modo = oscuro ? 'oscuro' : 'claro';
+      testWidgets('Explorar ($modo): toques, etiquetas y contraste',
+          (tester) async {
+        final handle = tester.ensureSemantics();
+        await bombear(tester, const ExplorarScreen(), oscuro: oscuro);
+        await tester.pumpAndSettle();
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        handle.dispose();
+      });
+
+      testWidgets('Perfil ($modo): toques, etiquetas y contraste',
+          (tester) async {
+        final handle = tester.ensureSemantics();
+        await bombear(tester, const PerfilScreen(), oscuro: oscuro);
+        await tester.pumpAndSettle();
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        handle.dispose();
+      });
+    }
+
     testWidgets('Ajustes: toques, etiquetas y contraste', (tester) async {
       final handle = tester.ensureSemantics();
       await bombear(tester, const AjustesScreen());

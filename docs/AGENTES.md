@@ -23,7 +23,8 @@ al final de cada turno: fase en curso, pruebas y último turno).
    Marcarla "En curso" antes de empezar.
 2. **Implementar** solo esa tarea, siguiendo su Descripción, Archivos y Criterio de aceptación,
    y las convenciones de `docs/DESARROLLO.md` (español en dominio y UI, Riverpod sin codegen,
-   go_router, datos por repositorio).
+   go_router, datos por repositorio). Si toca la interfaz, seguir `docs/DISENO.md`
+   (estructura de pestañas, vino protagonista, movimiento ligero, lo que no se hace).
 3. **Verificar:** `dart analyze` sin avisos y `flutter test` completo en verde. Si la tarea
    toca la web, `flutter build web --release` debe compilar.
 4. **Integrar:**

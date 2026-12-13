@@ -10,13 +10,19 @@ import '../features/busqueda/busqueda_screen.dart';
 import '../features/credencializacion/credencializacion_screen.dart';
 import '../features/docente/docente_screen.dart';
 import '../features/espacio/espacio_screen.dart';
+import '../features/explorar/explorar_screen.dart';
 import '../features/home/mapa_home_screen.dart';
 import '../features/notificaciones/notificaciones_ajustes_screen.dart';
 import '../features/notificaciones/notificaciones_screen.dart';
+import '../features/perfil/perfil_screen.dart';
 import '../features/ruta/ruta_screen.dart';
+import 'barra_navegacion.dart';
+
+final _raiz = GlobalKey<NavigatorState>(debugLabel: 'raiz');
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
+    navigatorKey: _raiz,
     initialLocation: '/',
     errorBuilder: (context, state) => Scaffold(
       appBar: AppBar(title: const Text('UES Rutas')),
@@ -31,18 +37,39 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ),
     routes: [
-      GoRoute(
-        path: '/',
-        builder: (c, s) => const MapaHomeScreen(),
-      ),
-      GoRoute(
-        path: '/notificaciones',
-        builder: (c, s) => const NotificacionesScreen(),
-        routes: [
-          GoRoute(
-            path: 'ajustes',
-            builder: (c, s) => const NotificacionesAjustesScreen(),
-          ),
+      // Las cuatro pestañas de la barra inferior. Todo lo demás se abre
+      // encima, a pantalla completa (navegador raíz).
+      StatefulShellRoute.indexedStack(
+        builder: (c, s, shell) => EstructuraPestanas(shell: shell),
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/', builder: (c, s) => const MapaHomeScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/explorar',
+              builder: (c, s) => const ExplorarScreen(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/notificaciones',
+              builder: (c, s) => const NotificacionesScreen(),
+              routes: [
+                GoRoute(
+                  path: 'ajustes',
+                  parentNavigatorKey: _raiz,
+                  builder: (c, s) => const NotificacionesAjustesScreen(),
+                ),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/perfil',
+              builder: (c, s) => const PerfilScreen(),
+            ),
+          ]),
         ],
       ),
       GoRoute(
