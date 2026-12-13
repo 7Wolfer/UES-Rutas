@@ -35,6 +35,13 @@ class HomeSheetState extends ConsumerState<HomeSheet> {
   static const _medio = 0.48;
   static const _expandido = 0.92;
 
+  /// Fracción de la pantalla que ocupa la hoja en tamaño medio (donde queda
+  /// al elegir un lugar).
+  static const fraccionMedio = _medio;
+
+  /// Fracción actual de la pantalla que ocupa la hoja.
+  double get fraccionActual => _sheet.isAttached ? _sheet.size : _colapsado;
+
   void expandir() => _animar(_expandido);
   void colapsar() => _animar(_colapsado);
   void medio() => _animar(_medio);

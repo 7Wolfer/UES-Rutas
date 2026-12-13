@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +13,7 @@ import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../design_system/widgets.dart';
 import '../../services/ubicacion_service.dart';
+import '../mapa/camara_animada.dart';
 import '../mapa/capa_usuario.dart';
 import '../mapa/mapa_campus.dart';
 import 'filtro_categorias_sheet.dart';
@@ -23,19 +26,48 @@ class MapaHomeScreen extends ConsumerStatefulWidget {
   ConsumerState<MapaHomeScreen> createState() => _MapaHomeScreenState();
 }
 
-class _MapaHomeScreenState extends ConsumerState<MapaHomeScreen> {
+class _MapaHomeScreenState extends ConsumerState<MapaHomeScreen>
+    with TickerProviderStateMixin {
   final _map = MapController();
+  late final CamaraAnimada _camara;
   final _sheetKey = GlobalKey<HomeSheetState>();
   bool _buscandoUbicacion = false;
 
   @override
+  void initState() {
+    super.initState();
+    _camara = CamaraAnimada(
+      controller: _map,
+      vsync: this,
+      reducirMovimiento: () =>
+          mounted && MediaQuery.disableAnimationsOf(context),
+    );
+  }
+
+  @override
   void dispose() {
+    _camara.dispose();
     _map.dispose();
     super.dispose();
   }
 
+  /// Desplazamiento vertical (en píxeles) que deja el punto en el centro de
+  /// la zona visible entre el borde superior y la hoja:
+  /// `(topInset - tamañoHoja * alto) / 2`.
+  Offset _desplazamientoPorHoja(double fraccionHoja) {
+    final alto = MediaQuery.sizeOf(context).height;
+    final topInset = MediaQuery.paddingOf(context).top;
+    return Offset(0, (topInset - fraccionHoja * alto) / 2);
+  }
+
   void _centrarEn(Lugar l) {
-    _map.move(l.punto.toLatLng(), 17.6);
+    // La hoja sube a tamaño medio al elegir un lugar: se compensa con ese
+    // tamaño para que el pin quede visible por encima de ella.
+    unawaited(_camara.animarA(
+      l.punto.toLatLng(),
+      zoom: 17.6,
+      desplazamiento: _desplazamientoPorHoja(HomeSheetState.fraccionMedio),
+    ));
   }
 
   Future<void> _miUbicacion() async {
@@ -44,7 +76,12 @@ class _MapaHomeScreenState extends ConsumerState<MapaHomeScreen> {
     if (!mounted) return;
     setState(() => _buscandoUbicacion = false);
     if (r.exito) {
-      _map.move(r.posicion!, 17.5);
+      unawaited(_camara.animarA(
+        r.posicion!,
+        zoom: 17.5,
+        desplazamiento:
+            _desplazamientoPorHoja(_sheetKey.currentState?.fraccionActual ?? 0),
+      ));
       return;
     }
     final (String texto, bool ajustes) = switch (r.estado) {
