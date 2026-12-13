@@ -15,3 +15,10 @@ const List<String> diasSemana = [
   'Viernes',
   'Sábado',
 ];
+
+/// Distancia legible: 850 → "850 m", 4879 → "4.9 km".
+String distanciaLegible(double metros) {
+  if (metros < 1000) return '${metros.round()} m';
+  final km = metros / 1000;
+  return '${km.toStringAsFixed(km < 10 ? 1 : 0)} km';
+}

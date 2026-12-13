@@ -3,6 +3,8 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/compartir.dart';
+import '../../core/formato.dart';
+import '../../core/mapas_externos.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../data/routing.dart';
@@ -184,13 +186,18 @@ class _RutaScreenState extends ConsumerState<RutaScreen> {
   ) {
     final cs = Theme.of(context).colorScheme;
     final pasos = motor.describir(ruta, origen: origen, destino: destino);
+    final llegada = ruta.llegadaExterna;
     return [
+      if (llegada != null) ...[
+        _LlegarAlCampus(llegada: llegada),
+        const SizedBox(height: 12),
+      ],
       Row(
         children: [
           _Metrica(
             icono: Icons.straighten,
             valor: '${ruta.distancia.round()} m',
-            etiqueta: 'Distancia',
+            etiqueta: llegada == null ? 'Distancia' : 'Dentro del campus',
           ),
           const SizedBox(width: 12),
           _Metrica(
@@ -200,11 +207,6 @@ class _RutaScreenState extends ConsumerState<RutaScreen> {
           ),
         ],
       ),
-      if (_origenId == Lugar.idMiUbicacion && ruta.aproxOrigen > 150)
-        _Aviso(
-          'Estás a ${ruta.aproxOrigen.round()} m del camino más cercano del '
-          'campus; la ruta continúa desde ahí.',
-        ),
       const SizedBox(height: 16),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
@@ -341,6 +343,69 @@ class _OrigenDestino extends StatelessWidget {
         ),
         if (trailing != null) trailing,
       ],
+    );
+  }
+}
+
+/// Origen lejos del campus: la app guía desde el acceso; el trayecto por la
+/// ciudad lo resuelve la app de mapas del teléfono.
+class _LlegarAlCampus extends StatelessWidget {
+  const _LlegarAlCampus({required this.llegada});
+  final LlegadaExterna llegada;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return TarjetaUes(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: cs.primary.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.directions_car_outlined,
+                    size: 20, color: cs.primary),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Primero llega al campus', style: tt.titleSmall),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Estás a ${distanciaLegible(llegada.distanciaRecta)} del '
+                      '${llegada.acceso.nombre}. Desde ahí te guiamos dentro '
+                      'del campus.',
+                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: Presionable(
+              child: FilledButton.tonalIcon(
+                onPressed: () =>
+                    abrirIndicaciones(context, llegada.acceso.punto),
+                icon: const Icon(Icons.map_outlined),
+                label: const Text('Abrir en Mapas'),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

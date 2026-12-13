@@ -82,6 +82,14 @@ void main() {
       final r = motor.calcular(
           origen: Lugar.miUbicacion(p), destino: destino, accesible: false);
       expect(r.sinRuta, isFalse);
+      final llegada = r.llegadaExterna;
+      if (llegada != null) {
+        // Fuera del perímetro y lejos de todo acceso: empieza en el acceso.
+        expect(llegada.distanciaRecta,
+            greaterThan(MotorRutas.umbralLlegadaExterna));
+        expect(r.puntos.first, equals(r.nodos.first.punto));
+        continue;
+      }
       expect(r.puntos.first.lat, p.latitude);
       expect(r.puntos.first.lng, p.longitude);
       expect(r.puntos.last, equals(r.nodos.last.punto));

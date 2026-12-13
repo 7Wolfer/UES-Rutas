@@ -147,8 +147,10 @@ void main() {
 
       expect(ruta.sinRuta, isFalse);
       expect(ruta.aproxOrigen, greaterThan(150));
-      // La distancia total incluye ese tramo de aproximación.
-      expect(ruta.distancia, greaterThan(ruta.aproxOrigen));
+      // Tan lejos, el tramo en recta no se dibuja ni se suma: la ruta empieza
+      // en un acceso del campus.
+      expect(ruta.llegadaExterna, isNotNull);
+      expect(ruta.distancia, lessThan(ruta.aproxOrigen));
     });
 
     test('entre dos lugares la ruta arranca y termina en su nodo, sin tramo '

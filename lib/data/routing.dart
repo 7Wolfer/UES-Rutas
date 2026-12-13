@@ -22,6 +22,26 @@ double factorTiempo(TipoArista t) => switch (t) {
       _ => 1.0,
     };
 
+/// Cuando el origen está lejos del campus: la app no guía por la ciudad, solo
+/// dice a qué acceso llegar (y la pantalla ofrece abrir la app de mapas).
+@immutable
+class LlegadaExterna {
+  const LlegadaExterna({
+    required this.acceso,
+    required this.desde,
+    required this.distanciaRecta,
+  });
+
+  /// Acceso del campus por el que conviene entrar.
+  final Lugar acceso;
+
+  /// Dónde está el usuario.
+  final Punto desde;
+
+  /// Metros en línea recta del usuario al acceso (no es un camino real).
+  final double distanciaRecta;
+}
+
 /// Resultado de un cálculo de ruta peatonal.
 class RutaCalculada {
   RutaCalculada({
@@ -34,6 +54,8 @@ class RutaCalculada {
     required this.usaRampa,
     this.aproxOrigen = 0,
     this.aproxDestino = 0,
+    this.tramoAproximacion = 0,
+    this.llegadaExterna,
     this.costo = 0,
     this.acumulado = const [],
     this.tipos = const [],
@@ -65,6 +87,14 @@ class RutaCalculada {
 
   /// Igual que [aproxOrigen], en el extremo del destino.
   final double aproxDestino;
+
+  /// Metros iniciales de [puntos] que son un tramo en recta desde fuera del
+  /// campus hasta un acceso (se dibujan punteados). 0 si no hay.
+  final double tramoAproximacion;
+
+  /// Si el origen está lejos del campus, la ruta empieza en un acceso y aquí
+  /// se describe cómo llegar a él. `null` si el origen está en el campus o cerca.
+  final LlegadaExterna? llegadaExterna;
 
   /// Costo que minimizó el motor: distancia + penalizaciones por escaleras,
   /// rampas y elevadores. Solo sirve para comparar rutas.
@@ -154,6 +184,17 @@ class MotorRutas {
   /// Radio para enganchar un punto libre a la arista más cercana.
   static const double radioEnganche = 40;
 
+  /// Accesos peatonales del campus: desde fuera de la red se entra por uno.
+  static const List<String> accesos = [
+    'lug_acceso_principal',
+    'lug_acceso_oriente',
+    'lug_acceso_poniente',
+  ];
+
+  /// A partir de esta distancia (en recta) al acceso, el tramo exterior ya no
+  /// se dibuja: se ofrece abrir la app de mapas del teléfono.
+  static const double umbralLlegadaExterna = 300;
+
   /// Penalización (en metros equivalentes) por tipo de tramo.
   /// `double.infinity` = prohibido en ese modo.
   static double penalizacion(TipoArista t, {required bool accesible}) =>
@@ -205,6 +246,27 @@ class MotorRutas {
       agregar(p.$1, p.$2);
     }
 
+    // Origen fuera de la red: entra por un acceso. Si está lejos, el tramo
+    // recto (que cruzaría la ciudad) no forma parte de la ruta dibujada.
+    var aproxOrigen = ini.aproximacion;
+    var tramoAproximacion = 0.0;
+    LlegadaExterna? llegada;
+    final acceso = ini.accesos[primero];
+    if (acceso != null) {
+      aproxOrigen = origen.punto.distanciaA(geo.nodo(primero).punto);
+      if (aproxOrigen > umbralLlegadaExterna) {
+        puntos.removeAt(0);
+        tipos.removeAt(0);
+        llegada = LlegadaExterna(
+          acceso: acceso,
+          desde: origen.punto,
+          distanciaRecta: aproxOrigen,
+        );
+      } else {
+        tramoAproximacion = aproxOrigen;
+      }
+    }
+
     final acumulado = <double>[0];
     for (var i = 1; i < puntos.length; i++) {
       acumulado.add(acumulado.last + puntos[i - 1].distanciaA(puntos[i]));
@@ -214,8 +276,10 @@ class MotorRutas {
       nodos: [for (final i in camino) geo.nodo(i)],
       puntos: puntos,
       distancia: acumulado.last,
-      aproxOrigen: ini.aproximacion,
+      aproxOrigen: aproxOrigen,
       aproxDestino: fin.aproximacion,
+      tramoAproximacion: tramoAproximacion,
+      llegadaExterna: llegada,
       costo: costo,
       acumulado: acumulado,
       tipos: tipos,
@@ -278,7 +342,27 @@ class MotorRutas {
       );
     }
 
-    // 4) Lejos de todo (fuera del campus): el nodo más cercano, en recta.
+    // 4) Fuera del campus y lejos de la red: se entra por un acceso real. El
+    //    A* parte de todos a la vez con su distancia en recta como costo
+    //    inicial, así elige el que minimiza el total.
+    final porAcceso = <int, Lugar>{};
+    final costos = <int, double>{};
+    for (final id in geo.dentroDelPerimetro(p) ? const <String>[] : accesos) {
+      final lugar = geo.data.lugar(id);
+      final nodos = geo.nodosPorLugar[id];
+      if (lugar == null || nodos == null) continue;
+      for (final n in nodos) {
+        porAcceso[n] = lugar;
+        costos[n] = p.distanciaA(geo.xyNodo(n));
+      }
+    }
+    if (costos.isNotEmpty) {
+      return _Extremo.desdeAccesos(l.punto, costos, porAcceso,
+          objetivo: p, esDestino: esDestino);
+    }
+
+    // Dentro del perímetro (p. ej. en medio de una cancha) o sin accesos en
+    // los datos: el nodo más cercano, en recta.
     final n = geo.indice.nodoMasCercano(p.x, p.y);
     if (n == null) return null;
     // La heurística apunta al nodo (no al punto lejano): el tramo recto se
@@ -363,8 +447,14 @@ class MotorRutas {
     required Lugar destino,
   }) {
     if (r.sinRuta || r.puntos.length < 2) return const [];
+    final llegada = r.llegadaExterna;
     final pasos = <PasoRuta>[
-      PasoRuta(Icons.trip_origin, 'Sales de ${origen.nombre}'),
+      if (llegada == null)
+        PasoRuta(Icons.trip_origin, 'Sales de ${origen.nombre}')
+      else
+        PasoRuta(Icons.directions_car_outlined,
+            'Llega al campus por el ${llegada.acceso.nombre}',
+            distanciaM: llegada.distanciaRecta),
     ];
 
     var caminado = 0.0;
@@ -424,6 +514,7 @@ class _Extremo {
     List<(Punto, TipoArista)> Function(int nodo)? camino,
     TipoArista Function(int nodo)? tipoHacia,
     this.esDestino = false,
+    this.accesos = const {},
   })  : _camino = camino,
         _tipoHacia = tipoHacia;
 
@@ -468,6 +559,20 @@ class _Extremo {
         esDestino: esDestino,
       );
 
+  /// Punto fuera de la red: tramo recto hasta uno de los accesos del campus.
+  /// El tramo ya va incluido en [costos] (depende del acceso elegido).
+  factory _Extremo.desdeAccesos(
+          Punto p, Map<int, double> costos, Map<int, Lugar> accesos,
+          {required PuntoXY objetivo, required bool esDestino}) =>
+      _Extremo._(
+        costos: costos,
+        objetivo: objetivo,
+        camino: (_) => [(p, TipoArista.exterior)],
+        tipoHacia: (_) => TipoArista.exterior,
+        esDestino: esDestino,
+        accesos: accesos,
+      );
+
   /// Punto lejos de la red: tramo recto al nodo más cercano.
   factory _Extremo.lejano(Punto p, int nodo,
           {required double aproximacion,
@@ -492,6 +597,9 @@ class _Extremo {
   final double aproximacion;
 
   final bool esDestino;
+
+  /// Nodo de enganche → acceso del campus (solo si se entra desde fuera).
+  final Map<int, Lugar> accesos;
   final List<(Punto, TipoArista)> Function(int nodo)? _camino;
   final TipoArista Function(int nodo)? _tipoHacia;
 

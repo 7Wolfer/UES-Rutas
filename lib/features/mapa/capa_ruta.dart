@@ -136,8 +136,19 @@ class _CapaRutaState extends State<CapaRuta>
         final avance = widget.avanceM;
         final lineas = <Polyline>[];
         if (avance == null) {
+          // Tramo en recta desde fuera del campus hasta un acceso: punteado,
+          // para que no parezca un camino real.
+          final aprox = math.min(widget.ruta.tramoAproximacion, visible);
+          if (aprox > 0.5) {
+            lineas.add(Polyline(
+              points: _tramo(0, aprox),
+              strokeWidth: 5,
+              color: UesBrand.naranja.withValues(alpha: 0.85),
+              pattern: const StrokePattern.dotted(spacingFactor: 1.8),
+            ));
+          }
           lineas.add(Polyline(
-            points: _tramo(0, visible),
+            points: _tramo(aprox, visible),
             strokeWidth: 5,
             color: UesBrand.naranja,
             borderStrokeWidth: 2.5,
