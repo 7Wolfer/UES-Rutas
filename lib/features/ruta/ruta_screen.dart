@@ -10,8 +10,10 @@ import '../../data/providers.dart';
 import '../../data/routing.dart';
 import '../../design_system/widgets.dart';
 import '../../services/ubicacion_service.dart';
+import '../mapa/camara_animada.dart';
 import '../mapa/mapa_campus.dart';
 import 'selector_origen.dart';
+import 'texto_ruta.dart';
 
 class RutaScreen extends ConsumerStatefulWidget {
   const RutaScreen({
@@ -29,14 +31,27 @@ class RutaScreen extends ConsumerStatefulWidget {
   ConsumerState<RutaScreen> createState() => _RutaScreenState();
 }
 
-class _RutaScreenState extends ConsumerState<RutaScreen> {
+class _RutaScreenState extends ConsumerState<RutaScreen>
+    with TickerProviderStateMixin {
   final _map = MapController();
+  late final CamaraAnimada _camara;
+  RutaCalculada? _ultimaEncuadrada;
+
+  /// El usuario (o un enlace nuevo) ya fijó el origen: la ubicación que llegue
+  /// tarde no debe pisarlo.
+  bool _origenFijado = false;
   late bool _accesible = widget.accesibleInicial;
   late String _origenId = widget.origenId;
 
   @override
   void initState() {
     super.initState();
+    _camara = CamaraAnimada(
+      controller: _map,
+      vsync: this,
+      reducirMovimiento: () =>
+          mounted && MediaQuery.disableAnimationsOf(context),
+    );
     _quizaUsarMiUbicacion();
   }
 
@@ -45,7 +60,10 @@ class _RutaScreenState extends ConsumerState<RutaScreen> {
     super.didUpdateWidget(old);
     // go_router reutiliza la pantalla al cambiar solo los parámetros de la
     // URL (p. ej. un enlace compartido abierto sobre otra ruta).
-    if (old.origenId != widget.origenId) _origenId = widget.origenId;
+    if (old.origenId != widget.origenId) {
+      _origenId = widget.origenId;
+      _origenFijado = true;
+    }
     if (old.accesibleInicial != widget.accesibleInicial) {
       _accesible = widget.accesibleInicial;
     }
@@ -53,6 +71,7 @@ class _RutaScreenState extends ConsumerState<RutaScreen> {
 
   @override
   void dispose() {
+    _camara.dispose();
     _map.dispose();
     super.dispose();
   }
@@ -64,7 +83,7 @@ class _RutaScreenState extends ConsumerState<RutaScreen> {
     if (!await UbicacionService.instance.permisoConcedido()) return;
     if (!mounted) return;
     final r = await ref.read(posicionUsuarioProvider.notifier).localizar();
-    if (!mounted || !r.exito) return;
+    if (!mounted || !r.exito || _origenFijado) return;
     setState(() => _origenId = Lugar.idMiUbicacion);
   }
 
@@ -74,7 +93,30 @@ class _RutaScreenState extends ConsumerState<RutaScreen> {
       campus: campus,
       destinoId: widget.destinoId,
     );
-    if (elegido != null && mounted) setState(() => _origenId = elegido);
+    if (elegido != null && mounted) {
+      setState(() {
+        _origenId = elegido;
+        _origenFijado = true;
+      });
+    }
+  }
+
+  /// Re-encuadra con animación cuando cambia la ruta (origen o modo accesible).
+  void _encuadrarRuta(RutaCalculada? ruta) {
+    if (ruta == null || ruta.puntos.length < 2) return;
+    if (identical(ruta, _ultimaEncuadrada)) return;
+    final primera = _ultimaEncuadrada == null;
+    _ultimaEncuadrada = ruta;
+    if (primera) return; // el mapa ya arranca encuadrado en la ruta inicial
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _camara.encuadrar(CameraFit.bounds(
+        bounds:
+            LatLngBounds.fromPoints(ruta.puntos.map((p) => p.toLatLng()).toList()),
+        padding: const EdgeInsets.all(56),
+        maxZoom: 18.5,
+      ));
+    });
   }
 
   @override
@@ -124,11 +166,17 @@ class _RutaScreenState extends ConsumerState<RutaScreen> {
             );
           }
 
-          final mismoLugar = origen.id == destino.id;
+          final mismoLugar = yaEstasEnDestino(origen, destino);
           final ruta = mismoLugar
               ? null
-              : motor.calcular(
-                  origen: origen, destino: destino, accesible: _accesible);
+              : ref.watch(rutaProvider(SolicitudRuta(
+                  origenId: origen.id,
+                  destinoId: destino.id,
+                  accesible: _accesible,
+                  origenLat: origen.punto.lat,
+                  origenLng: origen.punto.lng,
+                )));
+          _encuadrarRuta(ruta);
 
           return Column(
             children: [
@@ -157,7 +205,13 @@ class _RutaScreenState extends ConsumerState<RutaScreen> {
                         icono: Icons.place_outlined,
                         titulo: 'Ya estás en tu destino',
                       )
-                    else if (ruta!.sinRuta)
+                    else if (ruta == null)
+                      const Center(
+                          child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: CircularProgressIndicator(),
+                      ))
+                    else if (ruta.sinRuta)
                       const EstadoVacio(
                         icono: Icons.error_outline,
                         titulo: 'Sin ruta disponible',
@@ -202,7 +256,7 @@ class _RutaScreenState extends ConsumerState<RutaScreen> {
           const SizedBox(width: 12),
           _Metrica(
             icono: Icons.schedule,
-            valor: '${ruta.duracionEstimada.inMinutes} min',
+            valor: duracionLegible(ruta.duracionEstimada),
             etiqueta: 'Caminando',
           ),
         ],
