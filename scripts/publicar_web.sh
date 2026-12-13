@@ -58,20 +58,27 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 ZIP="$TMP/web.zip"
 
-# El hosting (Cloudflare) guarda los .js en caché 4 h: sin esto, quien ya abrió
-# el sitio seguiría viendo la versión anterior. index.html no se cachea, así
-# que basta con que apunte a URLs nuevas en cada publicación.
+# El hosting cachea los archivos de 1 a 4 h (el servidor manda max-age y
+# Cloudflare lo sube para los .js): sin esto, quien ya abrió el sitio seguiría
+# viendo código, datos o íconos viejos. index.html no se cachea, así que basta
+# con que cada publicación use URLs nuevas:
+#   index.html → flutter_bootstrap.js?v=V → main.dart.js?v=V
+#   assets de Flutter (datos, fuentes, imágenes) → /vV/assets/… (assetBase)
 COPIA="$TMP/web"
 cp -R "$RAIZ/build/web" "$COPIA"
-VERSION="$("$PERL" -MDigest::SHA=sha1_hex -0777 -ne 'print substr(sha1_hex($_), 0, 10)' \
-  "$COPIA/main.dart.js")"
+VERSION="$(date -u +%Y%m%d%H%M%S)"
+mkdir -p "$COPIA/v$VERSION"
+cp -R "$COPIA/assets" "$COPIA/v$VERSION/assets"
 "$PERL" -pi -e "s/\"mainJsPath\":\"main\.dart\.js\"/\"mainJsPath\":\"main.dart.js?v=$VERSION\"/" \
+  "$COPIA/flutter_bootstrap.js"
+"$PERL" -pi -e "s/_flutter\.loader\.load\(\{/_flutter.loader.load({config: {assetBase: \"\/v$VERSION\/\"},/" \
   "$COPIA/flutter_bootstrap.js"
 "$PERL" -pi -e "s/src=\"flutter_bootstrap\.js\"/src=\"flutter_bootstrap.js?v=$VERSION\"/" \
   "$COPIA/index.html"
 grep -q "main.dart.js?v=$VERSION" "$COPIA/flutter_bootstrap.js" &&
+  grep -q "assetBase: \"/v$VERSION/\"" "$COPIA/flutter_bootstrap.js" &&
   grep -q "flutter_bootstrap.js?v=$VERSION" "$COPIA/index.html" ||
-  { echo "No se pudo versionar main.dart.js / flutter_bootstrap.js." >&2; exit 1; }
+  { echo "No se pudo versionar la publicación (¿cambió el bootstrap de Flutter?)." >&2; exit 1; }
 
 echo "▸ Empaquetando (versión $VERSION)…"
 (cd "$COPIA" && zip -qr "$ZIP" . -x '.DS_Store')
