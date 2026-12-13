@@ -139,107 +139,121 @@ class _MapaHomeScreenState extends ConsumerState<MapaHomeScreen>
       _sheetKey.currentState?.medio();
     });
 
-    return Scaffold(
-      body: dataAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => const EstadoVacio(
-          icono: Icons.cloud_off_outlined,
-          titulo: 'No pudimos cargar el campus',
-          descripcion: 'Revisa tu conexión e inténtalo de nuevo.',
-        ),
-        data: (data) => Stack(
-          children: [
-            Positioned.fill(
-              child: MapaCampus(
-                data: data,
-                controller: _map,
-                estilo: estilo,
-                oscuro: oscuro,
-                usuario: switch (ref.watch(posicionUsuarioProvider)) {
-                  final pos? => UbicacionEnMapa(posicion: pos),
-                  null => null,
-                },
-                onTapLugar: (l) {
-                  ref.read(lugarSeleccionadoProvider.notifier).state = l.id;
-                  _centrarEn(l);
-                  _sheetKey.currentState?.medio();
-                },
-                onTapMapa: () {
-                  ref.read(lugarSeleccionadoProvider.notifier).state = null;
-                  ref.read(consultaBusquedaProvider.notifier).state = '';
-                  FocusScope.of(context).unfocus();
-                  _sheetKey.currentState?.colapsar();
-                },
-              ),
+    final hayLugar = ref.watch(lugarSeleccionadoProvider) != null;
+    return PopScope(
+      // Con un lugar abierto, "atrás" lo cierra en vez de salir de la app.
+      canPop: !hayLugar,
+      onPopInvokedWithResult: (pop, _) {
+        if (pop) return;
+        ref.read(lugarSeleccionadoProvider.notifier).state = null;
+        _sheetKey.currentState?.colapsar();
+      },
+      child: Scaffold(
+        body: dataAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => EstadoVacio(
+            icono: Icons.cloud_off_outlined,
+            titulo: 'No pudimos cargar el campus',
+            descripcion: 'Revisa tu conexión e inténtalo de nuevo.',
+            accion: FilledButton(
+              onPressed: () => ref.invalidate(campusDataProvider),
+              child: const Text('Reintentar'),
             ),
-
-            // Sello UES y aviso destacado (arriba a la izquierda).
-            Positioned(
-              top: MediaQuery.paddingOf(context).top + 12,
-              left: 14,
-              right: 14 + 48 + 12,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const _SelloUes(),
-                  AnimatedSize(
-                    duration: Movimiento.de(context, Movimiento.media),
-                    curve: Movimiento.entrada,
-                    alignment: Alignment.topLeft,
-                    child: destacado == null
-                        ? const SizedBox(width: double.infinity)
-                        : Padding(
-                            padding: const EdgeInsets.only(top: 10),
-                            child: AparicionEscalonada(
-                              key: ValueKey(destacado.id),
-                              indice: 2,
-                              child: _ChipAviso(aviso: destacado),
-                            ),
-                          ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Controles del mapa agrupados (arriba a la derecha).
-            Positioned(
-              top: MediaQuery.paddingOf(context).top + 12,
-              right: 14,
-              child: GrupoControlesMapa(controles: [
-                ControlMapa(
-                  icon: Icons.filter_alt_outlined,
-                  tooltip: 'Filtrar lugares',
-                  activo: ocultas.isNotEmpty,
-                  onTap: () => mostrarFiltroCategorias(context, data),
-                ),
-                ControlMapa(
-                  icon: iconoVista,
-                  tooltip: 'Vista: $nombreVista. Toca para cambiar',
-                  onTap: () {
-                    // Estándar → Satélite → Plano → Estándar. La vista Plano
-                    // solo si el catálogo trae el plano georreferenciado.
-                    final hayPlano = data.info.planoOverlay != null;
-                    final siguiente = switch (estilo) {
-                      EstiloMapa.estandar => EstiloMapa.satelite,
-                      EstiloMapa.satelite =>
-                        hayPlano ? EstiloMapa.plano : EstiloMapa.estandar,
-                      EstiloMapa.plano => EstiloMapa.estandar,
-                    };
-                    ref.read(estiloMapaProvider.notifier).elegir(siguiente);
+          ),
+          data: (data) => Stack(
+            children: [
+              Positioned.fill(
+                child: MapaCampus(
+                  data: data,
+                  controller: _map,
+                  estilo: estilo,
+                  oscuro: oscuro,
+                  usuario: switch (ref.watch(posicionUsuarioProvider)) {
+                    final pos? => UbicacionEnMapa(posicion: pos),
+                    null => null,
+                  },
+                  onTapLugar: (l) {
+                    ref.read(lugarSeleccionadoProvider.notifier).state = l.id;
+                    _centrarEn(l);
+                    _sheetKey.currentState?.medio();
+                  },
+                  onTapMapa: () {
+                    ref.read(lugarSeleccionadoProvider.notifier).state = null;
+                    ref.read(consultaBusquedaProvider.notifier).state = '';
+                    FocusScope.of(context).unfocus();
+                    _sheetKey.currentState?.colapsar();
                   },
                 ),
-                ControlMapa(
-                  icon: Icons.my_location,
-                  tooltip: 'Mi ubicación',
-                  cargando: _buscandoUbicacion,
-                  onTap: _miUbicacion,
-                ),
-              ]),
-            ),
+              ),
 
-            // Hoja inferior
-            HomeSheet(key: _sheetKey, onLugarElegido: _centrarEn),
-          ],
+              // Sello UES y aviso destacado (arriba a la izquierda).
+              Positioned(
+                top: MediaQuery.paddingOf(context).top + 12,
+                left: 14,
+                right: 14 + 48 + 12,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const _SelloUes(),
+                    AnimatedSize(
+                      duration: Movimiento.de(context, Movimiento.media),
+                      curve: Movimiento.entrada,
+                      alignment: Alignment.topLeft,
+                      child: destacado == null
+                          ? const SizedBox(width: double.infinity)
+                          : Padding(
+                              padding: const EdgeInsets.only(top: 10),
+                              child: AparicionEscalonada(
+                                key: ValueKey(destacado.id),
+                                indice: 2,
+                                child: _ChipAviso(aviso: destacado),
+                              ),
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Controles del mapa agrupados (arriba a la derecha).
+              Positioned(
+                top: MediaQuery.paddingOf(context).top + 12,
+                right: 14,
+                child: GrupoControlesMapa(controles: [
+                  ControlMapa(
+                    icon: Icons.filter_alt_outlined,
+                    tooltip: 'Filtrar lugares',
+                    activo: ocultas.isNotEmpty,
+                    onTap: () => mostrarFiltroCategorias(context, data),
+                  ),
+                  ControlMapa(
+                    icon: iconoVista,
+                    tooltip: 'Vista: $nombreVista. Toca para cambiar',
+                    onTap: () {
+                      // Estándar → Satélite → Plano → Estándar. La vista Plano
+                      // solo si el catálogo trae el plano georreferenciado.
+                      final hayPlano = data.info.planoOverlay != null;
+                      final siguiente = switch (estilo) {
+                        EstiloMapa.estandar => EstiloMapa.satelite,
+                        EstiloMapa.satelite =>
+                          hayPlano ? EstiloMapa.plano : EstiloMapa.estandar,
+                        EstiloMapa.plano => EstiloMapa.estandar,
+                      };
+                      ref.read(estiloMapaProvider.notifier).elegir(siguiente);
+                    },
+                  ),
+                  ControlMapa(
+                    icon: Icons.my_location,
+                    tooltip: 'Mi ubicación',
+                    cargando: _buscandoUbicacion,
+                    onTap: _miUbicacion,
+                  ),
+                ]),
+              ),
+
+              // Hoja inferior
+              HomeSheet(key: _sheetKey, onLugarElegido: _centrarEn),
+            ],
+          ),
         ),
       ),
     );

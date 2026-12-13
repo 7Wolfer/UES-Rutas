@@ -109,14 +109,15 @@ class AjustesScreen extends ConsumerWidget {
           const SizedBox(height: 24),
           const EncabezadoSeccion('Acerca de'),
           const SizedBox(height: 4),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.palette_outlined),
-            title: const Text('Sistema de diseño UES'),
-            subtitle: const Text('Colores, tipografía y componentes'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/catalogo'),
-          ),
+          if (AppConfig.mostrarCatalogoDiseno)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.palette_outlined),
+              title: const Text('Sistema de diseño UES'),
+              subtitle: const Text('Colores, tipografía y componentes'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/catalogo'),
+            ),
           const ListTile(
             contentPadding: EdgeInsets.zero,
             leading: Icon(Icons.dataset_outlined),

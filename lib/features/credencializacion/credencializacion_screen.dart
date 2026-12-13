@@ -375,12 +375,25 @@ class _TabCalendarioState extends ConsumerState<_TabCalendario> {
               onPressed: () => showDialog<void>(
                 context: context,
                 builder: (context) => Dialog(
-                  child: InteractiveViewer(
-                    child: Image.asset(
-                      'assets/docs/calendario-ues-2026-2027.jpg',
-                      semanticLabel: 'Calendario escolar UES 2026-2027',
-                      cacheWidth: 1310,
-                    ),
+                  child: Stack(
+                    children: [
+                      InteractiveViewer(
+                        child: Image.asset(
+                          'assets/docs/calendario-ues-2026-2027.jpg',
+                          semanticLabel: 'Calendario escolar UES 2026-2027',
+                          cacheWidth: 1310,
+                        ),
+                      ),
+                      Positioned(
+                        top: 4,
+                        right: 4,
+                        child: IconButton.filledTonal(
+                          icon: const Icon(Icons.close),
+                          tooltip: 'Cerrar',
+                          onPressed: () => Navigator.of(context).pop(),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

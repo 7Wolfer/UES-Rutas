@@ -53,7 +53,7 @@ class NotificacionesScreen extends ConsumerWidget {
                     onPressed: () => ref
                         .read(avisosLeidosProvider.notifier)
                         .marcarTodos(avisos.map((a) => a.id)),
-                    child: const Text('Marcar todas como leído'),
+                    child: const Text('Marcar todas como leídas'),
                   ),
                 ),
               Expanded(

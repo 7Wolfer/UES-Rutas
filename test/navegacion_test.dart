@@ -121,8 +121,19 @@ void main() {
 
     await tester.tap(enBarra('Perfil'));
     await tester.pumpAndSettle();
-    expect(find.text('Iniciar sesión'), findsOneWidget);
+    // Sin AUTH_ENABLED no se ofrece iniciar sesión.
+    expect(find.text('Iniciar sesión'), findsNothing);
     expect(find.text('Credencialización'), findsOneWidget);
+  });
+
+  testWidgets('Avisos ofrece "Marcar todas como leídas"', (tester) async {
+    await bombearApp(tester);
+    await tester.tap(enBarra('Avisos'));
+    await tester.pumpAndSettle();
+    expect(find.text('Marcar todas como leídas'), findsOneWidget);
+    await tester.tap(find.text('Marcar todas como leídas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Marcar todas como leídas'), findsNothing);
   });
 
   testWidgets('la pestaña Avisos muestra cuántos hay sin leer', (tester) async {

@@ -66,8 +66,7 @@ class _BusquedaScreenState extends ConsumerState<BusquedaScreen> {
               icono: Icons.search,
               titulo: 'Escribe para buscar',
               descripcion:
-                  'Aulas (AULA B-101), edificios (EDIFICIO E), servicios o el '
-                  'nombre de un docente.',
+                  'Aulas, edificios, servicios o el nombre de un docente.',
             )
           : resultados.isEmpty
               ? const EstadoVacio(

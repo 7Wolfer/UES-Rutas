@@ -233,7 +233,10 @@ class _MapaCampusState extends ConsumerState<MapaCampus> {
     }
   }
 
-  CameraFit get _encuadre {
+  Lugar? get _lugarFijo => data.lugar(widget.lugarDestacadoId);
+
+  CameraFit? get _encuadre {
+    if (_lugarFijo != null) return null;
     final r = widget.ruta;
     if (r != null && r.puntos.length > 1) {
       return CameraFit.bounds(
@@ -266,8 +269,8 @@ class _MapaCampusState extends ConsumerState<MapaCampus> {
       child: FlutterMap(
         mapController: widget.controller,
         options: MapOptions(
-          initialCenter: data.info.centro.toLatLng(),
-          initialZoom: 16.4,
+          initialCenter: (_lugarFijo?.punto ?? data.info.centro).toLatLng(),
+          initialZoom: _lugarFijo != null ? 18 : 16.4,
           minZoom: 13,
           maxZoom: 19.5,
           backgroundColor: bg,

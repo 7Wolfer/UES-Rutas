@@ -33,14 +33,20 @@ class _EspacioScreenState extends ConsumerState<EspacioScreen> {
     final cs = Theme.of(context).colorScheme;
 
     return data.when(
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: CircularProgressIndicator()),
+      ),
       error: (e, _) => Scaffold(
         appBar: AppBar(),
-        body: const EstadoVacio(
+        body: EstadoVacio(
           icono: Icons.cloud_off_outlined,
           titulo: 'No pudimos cargar el campus',
           descripcion: 'Revisa tu conexión e inténtalo de nuevo.',
+          accion: FilledButton(
+            onPressed: () => ref.invalidate(campusDataProvider),
+            child: const Text('Reintentar'),
+          ),
         ),
       ),
       data: (campus) {
