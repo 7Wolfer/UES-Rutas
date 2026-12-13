@@ -172,8 +172,8 @@ class _MapaCampusState extends ConsumerState<MapaCampus> {
         LatLng(c.latitude + 0.003, c.longitude + 0.003),
       );
     } else {
-      _limitesCampus = LatLngBounds.fromPoints(
-          [for (final p in perimetro) p.toLatLng()]);
+      _limitesCampus =
+          LatLngBounds.fromPoints([for (final p in perimetro) p.toLatLng()]);
     }
 
     _capaTeselas = _tiles();
@@ -382,7 +382,9 @@ class _MapaCampusState extends ConsumerState<MapaCampus> {
       tileProvider: _tileProvider,
     );
     // En oscuro se filtra la capa entera de una vez (no tesela por tesela).
-    return oscuro ? ColorFiltered(colorFilter: _matrizOscura, child: capa) : capa;
+    return oscuro
+        ? ColorFiltered(colorFilter: _matrizOscura, child: capa)
+        : capa;
   }
 
   /// `true` si el lugar debe verse aunque el mapa esté alejado.
@@ -529,7 +531,8 @@ class _PinSeleccionado extends StatelessWidget {
       curve: Curves.linear,
       builder: (context, t, _) {
         final tamano = 30 + 10 * Movimiento.rebote.transform(t.clamp(0, 1));
-        final etiqueta = Curves.easeOut.transform(((t - 0.2) / 0.8).clamp(0, 1));
+        final etiqueta =
+            Curves.easeOut.transform(((t - 0.2) / 0.8).clamp(0, 1));
         return Semantics(
           button: true,
           selected: true,
@@ -560,9 +563,10 @@ class _PinSeleccionado extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textScaler: TextScaler.noScaling,
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                        style:
+                            Theme.of(context).textTheme.labelMedium?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
                       ),
                     ),
                   ),

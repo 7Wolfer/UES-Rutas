@@ -27,9 +27,11 @@ Institucional — DDIIUES). Copia legible en texto:
 
 ### Uso en la app
 
-- **Naranja `#FF6C0E`** — acción primaria, navegación activa, punto de ubicación
-  del usuario, trazo de ruta. Es muy saturado: **acento, nunca fondo dominante**.
-- **Vino `#8E1537`** — encabezados, barra superior, énfasis institucional serio.
+- **Vino `#8E1537`** — color protagonista de la interfaz: navegación activa,
+  botones principales, enlaces, tarjeta de perfil e inicio de sesión.
+- **Naranja `#FF6C0E`** — acento de orientación: trazo de ruta, punto de
+  ubicación del usuario, destino y el botón "Cómo llegar". Es muy saturado:
+  **acento, nunca fondo dominante** (ni barras ni bloques).
 - **Amarillo `#FFA400`** — destacados puntuales (favoritos, avisos suaves).
 - **Neutros cálidos** [extensión digital] — escala derivada para fondos, tarjetas
   y texto secundario (ver `lib/core/brand.dart`).

@@ -102,7 +102,8 @@ void main() {
     // Punto sobre un andador: la ruta no debe ir hacia atrás para regresar.
     final destino = data.lugar('lug_edificio_h')!;
     final origen = data.lugar('lug_edificio_a')!;
-    final base = motor.calcular(origen: origen, destino: destino, accesible: false);
+    final base =
+        motor.calcular(origen: origen, destino: destino, accesible: false);
     final medio = base.puntos[base.puntos.length ~/ 2];
     final r = motor.calcular(
       origen: Lugar.miUbicacion(LatLng(medio.lat, medio.lng)),

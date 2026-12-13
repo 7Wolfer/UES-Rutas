@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/animaciones.dart';
 import '../../core/brand.dart';
 import '../../core/compartir.dart';
 import '../../core/movimiento.dart';
@@ -11,6 +12,9 @@ import '../../data/busqueda.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../design_system/widgets.dart';
+
+/// Categoría elegida en los chips rápidos de la hoja (`null` = todas).
+final categoriaRapidaProvider = StateProvider<CategoriaMapa?>((ref) => null);
 
 class HomeSheet extends ConsumerStatefulWidget {
   const HomeSheet({super.key, required this.onLugarElegido});
@@ -27,7 +31,7 @@ class HomeSheetState extends ConsumerState<HomeSheet> {
   final _buscar = TextEditingController();
   Timer? _debounce;
 
-  static const _colapsado = 0.18;
+  static const _colapsado = 0.24;
   static const _medio = 0.48;
   static const _expandido = 0.92;
 
@@ -116,10 +120,16 @@ class HomeSheetState extends ConsumerState<HomeSheet> {
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                         child: CampoBusqueda(
                           controller: _buscar,
-                          hintText: '¿A dónde vas en el campus?',
+                          hintText: '¿A dónde vas?',
                           onChanged: _alBuscar,
                         ),
                       ),
+                      _ChipsRapidos(onElegir: (c) {
+                        ref.read(lugarSeleccionadoProvider.notifier).state =
+                            null;
+                        ref.read(categoriaRapidaProvider.notifier).state = c;
+                        if (c != null) medio();
+                      }),
                       Divider(height: 1, color: cs.outlineVariant),
                     ],
                   ),
@@ -225,6 +235,10 @@ class _FichaLugar extends ConsumerWidget {
             children: [
               Expanded(
                 child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: UesBrand.naranja,
+                    foregroundColor: const Color(0xFF2A1200),
+                  ),
                   onPressed: () => context.push('/ruta?destino=${lugar.id}'),
                   icon: const Icon(Icons.directions_walk),
                   label: const Text('Cómo llegar'),
@@ -264,7 +278,11 @@ class _Resultados extends ConsumerWidget {
         children: [
           for (var i = 0; i < resultados.length; i++) ...[
             if (i > 0) const SizedBox(height: 6),
-            _filaResultado(context, resultados[i], data),
+            AparicionEscalonada(
+              key: ValueKey('res-${resultados[i].id}'),
+              indice: i,
+              child: _filaResultado(context, resultados[i], data),
+            ),
           ],
         ],
       ),
@@ -298,8 +316,9 @@ class _Directorio extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final items = ref.watch(directorioProvider);
-    if (items.isEmpty) {
+    final todos = ref.watch(directorioProvider);
+    final filtro = ref.watch(categoriaRapidaProvider);
+    if (todos.isEmpty) {
       return const Padding(
         padding: EdgeInsets.all(40),
         child: Center(child: CircularProgressIndicator()),
@@ -307,12 +326,13 @@ class _Directorio extends ConsumerWidget {
     }
 
     final cs = Theme.of(context).colorScheme;
+    final items = filtro == null ? todos : _soloCategoria(todos, filtro);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       child: Column(
         children: [
-          for (final it in items)
+          for (final (i, it) in items.indexed)
             if (it is CategoriaMapa)
               Padding(
                 padding: const EdgeInsets.only(top: 8, bottom: 6),
@@ -331,7 +351,11 @@ class _Directorio extends ConsumerWidget {
                 ),
               )
             else
-              _filaLugar(it as Lugar),
+              AparicionEscalonada(
+                key: ValueKey('${filtro?.name}-${(it as Lugar).id}'),
+                indice: i,
+                child: _filaLugar(it),
+              ),
           Padding(
             padding: const EdgeInsets.only(top: 16),
             child: Text('Datos de prueba · el catálogo real llega después',
@@ -343,6 +367,13 @@ class _Directorio extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  static List<Object> _soloCategoria(List<Object> items, CategoriaMapa c) {
+    final i = items.indexOf(c);
+    if (i < 0) return const [];
+    final fin = items.indexWhere((e) => e is CategoriaMapa, i + 1);
+    return items.sublist(i, fin < 0 ? items.length : fin);
   }
 
   Widget _filaLugar(Lugar l) {
@@ -360,6 +391,46 @@ class _Directorio extends ConsumerWidget {
           ? const Icon(Icons.accessible, size: 16, color: Color(0xFF2457A6))
           : null,
       onTap: () => onElegir(l),
+    );
+  }
+}
+
+/// Fila horizontal de categorías para filtrar el directorio de un toque.
+class _ChipsRapidos extends ConsumerWidget {
+  const _ChipsRapidos({required this.onElegir});
+
+  final ValueChanged<CategoriaMapa?> onElegir;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final categorias =
+        ref.watch(directorioProvider).whereType<CategoriaMapa>().toList();
+    final elegida = ref.watch(categoriaRapidaProvider);
+    if (categorias.isEmpty) return const SizedBox(height: 4);
+    return SizedBox(
+      height: 52,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+        itemCount: categorias.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, i) {
+          final c = categorias[i];
+          return AparicionEscalonada(
+            indice: i,
+            child: Center(
+              widthFactor: 1,
+              child: ChipCategoria(
+                etiqueta: c.etiqueta,
+                color: c.color,
+                icono: c.icono,
+                seleccionado: elegida == c,
+                onTap: () => onElegir(elegida == c ? null : c),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

@@ -64,8 +64,7 @@ void main() {
     final container = await bombear(tester);
     expect(find.textContaining('Datos de prueba'), findsOneWidget);
 
-    container.read(lugarSeleccionadoProvider.notifier).state =
-        'lug_edificio_a';
+    container.read(lugarSeleccionadoProvider.notifier).state = 'lug_edificio_a';
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     // A mitad de la transición conviven el directorio saliente y la ficha.
@@ -77,8 +76,7 @@ void main() {
 
   testWidgets('con reducir movimiento el cambio es inmediato', (tester) async {
     final container = await bombear(tester, reducirMovimiento: true);
-    container.read(lugarSeleccionadoProvider.notifier).state =
-        'lug_edificio_a';
+    container.read(lugarSeleccionadoProvider.notifier).state = 'lug_edificio_a';
     await tester.pump();
     await tester.pump();
     expect(find.text('Cómo llegar'), findsOneWidget);

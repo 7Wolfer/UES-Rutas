@@ -297,6 +297,7 @@ class CampusData {
     final real = aliasesLugar[id] ?? id;
     return lugares.firstWhereOrNull((l) => l.id == real);
   }
+
   Docente? docente(String? id) =>
       id == null ? null : docentes.firstWhereOrNull((d) => d.id == id);
 }

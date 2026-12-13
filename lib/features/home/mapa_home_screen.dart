@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/app_drawer.dart';
+import '../../core/animaciones.dart';
+import '../../core/movimiento.dart';
 import '../../data/avisos.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
@@ -91,8 +93,16 @@ class _MapaHomeScreenState extends ConsumerState<MapaHomeScreen> {
       EstiloMapa.plano => (Icons.grid_on_outlined, 'Plano oficial'),
     };
 
+    // Si se elige un lugar desde otra pestaña (Explorar → "Ver en el
+    // mapa"), el mapa lo centra y la hoja muestra su ficha.
+    ref.listen(lugarSeleccionadoProvider, (antes, id) {
+      final l = dataAsync.valueOrNull?.lugar(id);
+      if (l == null || id == antes) return;
+      _centrarEn(l);
+      _sheetKey.currentState?.medio();
+    });
+
     return Scaffold(
-      drawer: const AppDrawer(),
       body: dataAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => const EstadoVacio(
@@ -126,93 +136,68 @@ class _MapaHomeScreenState extends ConsumerState<MapaHomeScreen> {
               ),
             ),
 
-            // Barra superior
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
-                child: Row(
-                  children: [
-                    Builder(
-                      builder: (context) => BotonCircularMapa(
-                        icon: Icons.menu,
-                        tooltip: 'Menú',
-                        onTap: () => Scaffold.of(context).openDrawer(),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Center(
-                        heightFactor: 1,
-                        child: PastillaAccion(
-                          label: 'Explorar el campus',
-                          icon: Icons.explore_outlined,
-                          onTap: () {
-                            ref.read(lugarSeleccionadoProvider.notifier).state =
-                                null;
-                            _sheetKey.currentState?.expandir();
-                          },
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    BotonCircularMapa(
-                      icon: Icons.badge_outlined,
-                      tooltip: 'Credencialización',
-                      onTap: () => context.push('/credencializacion'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // Banner de aviso destacado
-            if (destacado != null)
-              Positioned(
-                top: MediaQuery.paddingOf(context).top + 66,
-                left: 14,
-                right: 14,
-                child: _BannerAviso(aviso: destacado),
-              ),
-
-            // Controles flotantes
+            // Sello UES y aviso destacado (arriba a la izquierda).
             Positioned(
-              right: 14,
-              bottom: MediaQuery.sizeOf(context).height * 0.16 + 12,
+              top: MediaQuery.paddingOf(context).top + 12,
+              left: 14,
+              right: 14 + 48 + 12,
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  BotonCircularMapa(
-                    icon: Icons.filter_alt_outlined,
-                    tooltip: 'Filtrar lugares',
-                    activo: ocultas.isNotEmpty,
-                    onTap: () => mostrarFiltroCategorias(context, data),
-                  ),
-                  const SizedBox(height: 10),
-                  BotonCircularMapa(
-                    icon: iconoVista,
-                    tooltip: 'Vista: $nombreVista. Toca para cambiar',
-                    onTap: () {
-                      // Estándar → Satélite → Plano → Estándar. La vista Plano
-                      // solo si el catálogo trae el plano georreferenciado.
-                      final hayPlano = data.info.planoOverlay != null;
-                      final siguiente = switch (estilo) {
-                        EstiloMapa.estandar => EstiloMapa.satelite,
-                        EstiloMapa.satelite =>
-                          hayPlano ? EstiloMapa.plano : EstiloMapa.estandar,
-                        EstiloMapa.plano => EstiloMapa.estandar,
-                      };
-                      ref.read(estiloMapaProvider.notifier).elegir(siguiente);
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  BotonCircularMapa(
-                    icon: Icons.my_location,
-                    tooltip: 'Mi ubicación',
-                    cargando: _buscandoUbicacion,
-                    onTap: _miUbicacion,
+                  const _SelloUes(),
+                  AnimatedSize(
+                    duration: Movimiento.de(context, Movimiento.media),
+                    curve: Movimiento.entrada,
+                    alignment: Alignment.topLeft,
+                    child: destacado == null
+                        ? const SizedBox(width: double.infinity)
+                        : Padding(
+                            padding: const EdgeInsets.only(top: 10),
+                            child: AparicionEscalonada(
+                              key: ValueKey(destacado.id),
+                              indice: 2,
+                              child: _ChipAviso(aviso: destacado),
+                            ),
+                          ),
                   ),
                 ],
               ),
+            ),
+
+            // Controles del mapa agrupados (arriba a la derecha).
+            Positioned(
+              top: MediaQuery.paddingOf(context).top + 12,
+              right: 14,
+              child: GrupoControlesMapa(controles: [
+                ControlMapa(
+                  icon: Icons.filter_alt_outlined,
+                  tooltip: 'Filtrar lugares',
+                  activo: ocultas.isNotEmpty,
+                  onTap: () => mostrarFiltroCategorias(context, data),
+                ),
+                ControlMapa(
+                  icon: iconoVista,
+                  tooltip: 'Vista: $nombreVista. Toca para cambiar',
+                  onTap: () {
+                    // Estándar → Satélite → Plano → Estándar. La vista Plano
+                    // solo si el catálogo trae el plano georreferenciado.
+                    final hayPlano = data.info.planoOverlay != null;
+                    final siguiente = switch (estilo) {
+                      EstiloMapa.estandar => EstiloMapa.satelite,
+                      EstiloMapa.satelite =>
+                        hayPlano ? EstiloMapa.plano : EstiloMapa.estandar,
+                      EstiloMapa.plano => EstiloMapa.estandar,
+                    };
+                    ref.read(estiloMapaProvider.notifier).elegir(siguiente);
+                  },
+                ),
+                ControlMapa(
+                  icon: Icons.my_location,
+                  tooltip: 'Mi ubicación',
+                  cargando: _buscandoUbicacion,
+                  onTap: _miUbicacion,
+                ),
+              ]),
             ),
 
             // Hoja inferior
@@ -224,49 +209,88 @@ class _MapaHomeScreenState extends ConsumerState<MapaHomeScreen> {
   }
 }
 
-class _BannerAviso extends ConsumerWidget {
-  const _BannerAviso({required this.aviso});
+/// Sello con el isotipo: identidad discreta sobre el mapa.
+class _SelloUes extends StatelessWidget {
+  const _SelloUes();
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Material(
+      color: cs.surface,
+      elevation: 4,
+      shadowColor: Colors.black38,
+      borderRadius: BorderRadius.circular(16),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 8, 14, 8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SvgPicture.asset('assets/brand/ues_isotipo.svg',
+                height: 22, excludeFromSemantics: true),
+            const SizedBox(width: 8),
+            Text(
+              'UES Rutas',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: cs.primary,
+                  ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Aviso destacado en formato compacto: un chip que lleva a la pestaña de
+/// avisos, con una X para descartarlo.
+class _ChipAviso extends ConsumerWidget {
+  const _ChipAviso({required this.aviso});
   final Aviso aviso;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final cs = Theme.of(context).colorScheme;
+    final color = aviso.categoria.color;
     return Material(
-      color: aviso.categoria.color,
-      borderRadius: BorderRadius.circular(14),
-      elevation: 3,
-      shadowColor: Colors.black26,
+      color: cs.surface,
+      elevation: 4,
+      shadowColor: Colors.black38,
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: () => context.push('/notificaciones'),
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => context.go('/notificaciones'),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+          padding: const EdgeInsets.fromLTRB(10, 4, 0, 4),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(aviso.categoria.icono, color: Colors.white, size: 20),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(aviso.titulo,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13)),
-                    Text(aviso.cuerpo,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.9),
-                            fontSize: 12)),
-                  ],
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.14),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(aviso.categoria.icono, color: color, size: 16),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  aviso.titulo,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context)
+                      .textTheme
+                      .labelLarge
+                      ?.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.close, color: Colors.white, size: 18),
+                icon: const Icon(Icons.close, size: 18),
+                tooltip: 'Descartar aviso',
+                color: cs.onSurfaceVariant,
                 onPressed: () => ref
                     .read(bannerDescartadoProvider.notifier)
                     .state = aviso.id,

@@ -54,7 +54,8 @@ void main() {
     });
 
     test('los ids retirados resuelven por alias al lugar que los absorbió', () {
-      expect(data.lugar('lug_oficinas_academicas')?.id, 'lug_control_escolar_ues');
+      expect(
+          data.lugar('lug_oficinas_academicas')?.id, 'lug_control_escolar_ues');
       expect(data.lugar('lug_edificio_de_musica')?.id, 'lug_edificio_r');
       expect(data.lugar('lug_plaza_central')?.id, 'lug_explanada_estudiantil');
       expect(data.lugar('id_inexistente'), isNull);
@@ -62,7 +63,8 @@ void main() {
 
     test('los edificios tienen polígono y las áreas transitables no bloquean',
         () {
-      for (final l in data.lugares.where((l) => l.clave != null && l.clave != '12')) {
+      for (final l
+          in data.lugares.where((l) => l.clave != null && l.clave != '12')) {
         expect(l.poligono, isNotNull, reason: l.id);
         expect(l.poligono!.length, greaterThanOrEqualTo(4), reason: l.id);
       }
@@ -97,7 +99,8 @@ void main() {
     });
 
     test('categorías: los edificios ya no son "aula"', () {
-      expect(data.lugares.any((l) => l.categoria == CategoriaMapa.aula), isFalse);
+      expect(
+          data.lugares.any((l) => l.categoria == CategoriaMapa.aula), isFalse);
       expect(data.lugar('lug_laboratorios_centrales')!.categoria,
           CategoriaMapa.laboratorio);
     });
@@ -112,9 +115,11 @@ void main() {
 
       final c1 = contenedor();
       expect(c1.read(categoriasOcultasProvider), isEmpty);
-      await c1.read(categoriasOcultasProvider.notifier)
+      await c1
+          .read(categoriasOcultasProvider.notifier)
           .alternar(CategoriaMapa.deportivo);
-      await c1.read(categoriasOcultasProvider.notifier)
+      await c1
+          .read(categoriasOcultasProvider.notifier)
           .alternar(CategoriaMapa.estacionamiento);
       expect(c1.read(categoriasOcultasProvider),
           {CategoriaMapa.deportivo, CategoriaMapa.estacionamiento});
@@ -124,9 +129,11 @@ void main() {
       final c2 = contenedor();
       expect(c2.read(categoriasOcultasProvider),
           {CategoriaMapa.deportivo, CategoriaMapa.estacionamiento});
-      await c2.read(categoriasOcultasProvider.notifier)
+      await c2
+          .read(categoriasOcultasProvider.notifier)
           .alternar(CategoriaMapa.deportivo);
-      expect(c2.read(categoriasOcultasProvider), {CategoriaMapa.estacionamiento});
+      expect(
+          c2.read(categoriasOcultasProvider), {CategoriaMapa.estacionamiento});
       await c2.read(categoriasOcultasProvider.notifier).mostrarTodas();
       expect(c2.read(categoriasOcultasProvider), isEmpty);
       expect(prefs.getStringList('mapa.categoriasOcultas'), isEmpty);
@@ -171,8 +178,8 @@ void main() {
         ('lug_recursos_humanos', 'lug_edificio_a'),
       ]) {
         final origen = data.lugar(o)!, destino = data.lugar(d)!;
-        final r = motor.calcular(
-            origen: origen, destino: destino, accesible: false);
+        final r =
+            motor.calcular(origen: origen, destino: destino, accesible: false);
         expect(r.sinRuta, isFalse, reason: '$o → $d');
         final recta = origen.punto.distanciaA(destino.punto);
         expect(r.distancia, lessThan(recta * 2.2 + 40),

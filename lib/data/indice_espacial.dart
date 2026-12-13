@@ -113,10 +113,10 @@ class IndiceEspacial {
   /// Cota inferior de la distancia desde (px, py) a cualquier celda que quede
   /// fuera de los anillos 0..k ya revisados (para saber cuándo parar).
   double _cota(double px, double py, int k) {
-    final dxFuera = math.max(
-        0.0, math.max(_minX - px, px - (_minX + _cols * celda)));
-    final dyFuera = math.max(
-        0.0, math.max(_minY - py, py - (_minY + _filas * celda)));
+    final dxFuera =
+        math.max(0.0, math.max(_minX - px, px - (_minX + _cols * celda)));
+    final dyFuera =
+        math.max(0.0, math.max(_minY - py, py - (_minY + _filas * celda)));
     final m = math.min(dxFuera, dyFuera);
     final r = k * celda;
     return math.sqrt(r * r + m * m);

@@ -86,6 +86,8 @@ test/              pruebas unitarias y de widgets
   que cambiar la fuente (archivos locales → Supabase) no toca las pantallas.
 - Nomenclatura de la señalética física: `EDIFICIO E`, `AULA 1`, `NIVEL 2`
   (ver `docs/IDENTIDAD-UES.md`).
+- Interfaz y animaciones según `docs/DISENO.md` (barra inferior de pestañas, vino como
+  color principal, naranja solo para orientación, respetar "reducir movimiento").
 - Cada cambio deja `dart analyze` sin avisos y `flutter test` en verde.
 
 ## Regenerar los datos del campus

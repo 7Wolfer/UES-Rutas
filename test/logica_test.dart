@@ -153,7 +153,8 @@ void main() {
       expect(ruta.distancia, lessThan(ruta.aproxOrigen));
     });
 
-    test('entre dos lugares la ruta arranca y termina en su nodo, sin tramo '
+    test(
+        'entre dos lugares la ruta arranca y termina en su nodo, sin tramo '
         'recto sobre el edificio', () {
       final origen = data.lugar('lug_edificio_a')!;
       final destino = data.lugar('lug_cafeteria_ues')!;
@@ -218,7 +219,8 @@ void main() {
         for (final e in edificios.entries) {
           // la arista propia de un lugar sí toca su edificio (la entrada)
           if (ar.a == 'n_${e.key}' || ar.b == 'n_${e.key}') continue;
-          if (aristaCruza(LatLng(a.lat, a.lng), LatLng(b.lat, b.lng), e.value)) {
+          if (aristaCruza(
+              LatLng(a.lat, a.lng), LatLng(b.lat, b.lng), e.value)) {
             infractoras.add('${ar.a}↔${ar.b} sobre ${e.key}');
           }
         }
@@ -240,7 +242,8 @@ void main() {
         }
       }
       for (final l in data.lugares) {
-        expect(vistos.contains('n_${l.id}'), isTrue, reason: 'aislado: ${l.id}');
+        expect(vistos.contains('n_${l.id}'), isTrue,
+            reason: 'aislado: ${l.id}');
       }
     });
   });
