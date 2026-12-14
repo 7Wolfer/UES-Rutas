@@ -68,6 +68,34 @@ void main() {
       expect(buscar(data, 'Cafetería'), isNotEmpty);
     });
 
+    test('sinónimos: baño, banos, sanitarios y wc encuentran los baños', () {
+      final esperado = buscar(data, 'sanitarios').map((r) => r.id).toSet();
+      expect(esperado, isNotEmpty);
+      for (final q in ['baño', 'banos', 'baños', 'WC', 'sanitario']) {
+        final ids = buscar(data, q).map((r) => r.id).toSet();
+        expect(ids.intersection(esperado), isNotEmpty, reason: q);
+      }
+    });
+
+    test('"cafe" encuentra la cafetería, también con sinónimo', () {
+      for (final q in ['cafe', 'comedor']) {
+        expect(buscar(data, q).any((r) => r.titulo == 'Cafetería'), isTrue,
+            reason: q);
+      }
+    });
+
+    test('tolera una errata de una letra', () {
+      expect(buscar(data, 'bibliotka').any((r) => r.titulo.contains('Biblioteca')),
+          isTrue);
+      expect(buscar(data, 'gimnazio').any((r) => r.titulo == 'Gimnasio'),
+          isTrue);
+    });
+
+    test('la coincidencia exacta va primero y lo absurdo no devuelve nada', () {
+      expect(buscar(data, 'gimnasio').first.titulo, 'Gimnasio');
+      expect(buscar(data, 'zzzqqq'), isEmpty);
+    });
+
     test('cada resultado abre una ficha válida', () {
       for (final q in ['edificio', 'salud', 'estacionamiento', 'soto']) {
         for (final r in buscar(data, q)) {
