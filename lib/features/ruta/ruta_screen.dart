@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/animaciones.dart';
 import '../../core/compartir.dart';
 import '../../core/formato.dart';
 import '../../core/mapas_externos.dart';
@@ -292,35 +293,38 @@ class _RutaScreenState extends ConsumerState<RutaScreen>
     final cs = Theme.of(context).colorScheme;
     return [
       for (var i = 0; i < pasos.length; i++)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Column(
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: cs.primary.withValues(alpha: 0.12),
-                      shape: BoxShape.circle,
+        AparicionEscalonada(
+          indice: i,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Column(
+                  children: [
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: cs.primary.withValues(alpha: 0.12),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(pasos[i].icono, size: 18, color: cs.primary),
                     ),
-                    child: Icon(pasos[i].icono, size: 18, color: cs.primary),
-                  ),
-                  if (i != pasos.length - 1)
-                    Container(width: 2, height: 20, color: cs.outlineVariant),
-                ],
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(pasos[i].texto,
-                      style: Theme.of(context).textTheme.bodyLarge),
+                    if (i != pasos.length - 1)
+                      Container(width: 2, height: 20, color: cs.outlineVariant),
+                  ],
                 ),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(pasos[i].texto,
+                        style: Theme.of(context).textTheme.bodyLarge),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
     ];

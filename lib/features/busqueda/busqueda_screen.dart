@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/animaciones.dart';
 import '../../data/busqueda.dart';
 import '../../data/providers.dart';
 import '../../design_system/widgets.dart';
@@ -78,8 +79,10 @@ class _BusquedaScreenState extends ConsumerState<BusquedaScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                   itemCount: resultados.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 8),
-                  itemBuilder: (context, i) =>
-                      FilaResultadoBusqueda(resultado: resultados[i]),
+                  itemBuilder: (context, i) => AparicionEscalonada(
+                    indice: i,
+                    child: FilaResultadoBusqueda(resultado: resultados[i]),
+                  ),
                 ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/animaciones.dart';
 import '../../core/compartir.dart';
 import '../../core/formato.dart';
 import '../../data/models.dart';
@@ -118,9 +119,12 @@ class DocenteScreen extends ConsumerWidget {
                         ?.copyWith(color: cs.primary),
                   ),
                 ),
-                ...porDia[dia]!.map((a) => _FilaClase(
-                      asignacion: a,
-                      lugar: campus.lugar(a.lugarId),
+                ...porDia[dia]!.indexed.map((e) => AparicionEscalonada(
+                      indice: e.$1,
+                      child: _FilaClase(
+                        asignacion: e.$2,
+                        lugar: campus.lugar(e.$2.lugarId),
+                      ),
                     )),
               ],
             ],

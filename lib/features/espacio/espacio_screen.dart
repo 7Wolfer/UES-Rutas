@@ -3,8 +3,10 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/animaciones.dart';
 import '../../core/compartir.dart';
 import '../../core/hapticos.dart';
+import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../design_system/widgets.dart';
 import '../mapa/mapa_campus.dart';
@@ -148,36 +150,10 @@ class _EspacioScreenState extends ConsumerState<EspacioScreen> {
                 const SizedBox(height: 24),
                 const EncabezadoSeccion('Docentes en este lugar'),
                 const SizedBox(height: 4),
-                ...docentesAqui.map(
-                  (d) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: TarjetaUes(
-                      onTap: () => context.push('/docente/${d.id}'),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 10),
-                      child: Row(
-                        children: [
-                          AvatarDocente(iniciales: d.iniciales, radio: 20),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(d.nombre,
-                                    style:
-                                        Theme.of(context).textTheme.titleSmall),
-                                Text(d.departamento,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall
-                                        ?.copyWith(color: cs.onSurfaceVariant)),
-                              ],
-                            ),
-                          ),
-                          const Icon(Icons.chevron_right),
-                        ],
-                      ),
-                    ),
+                ...docentesAqui.indexed.map(
+                  (e) => AparicionEscalonada(
+                    indice: e.$1 + 2,
+                    child: _tarjetaDocente(context, e.$2, cs),
                   ),
                 ),
               ],
@@ -185,6 +161,36 @@ class _EspacioScreenState extends ConsumerState<EspacioScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _tarjetaDocente(BuildContext context, Docente d, ColorScheme cs) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: TarjetaUes(
+        onTap: () => context.push('/docente/${d.id}'),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: [
+            AvatarDocente(iniciales: d.iniciales, radio: 20),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(d.nombre, style: Theme.of(context).textTheme.titleSmall),
+                  Text(d.departamento,
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(color: cs.onSurfaceVariant)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right),
+          ],
+        ),
+      ),
     );
   }
 }
