@@ -37,10 +37,14 @@ class _EspacioScreenState extends ConsumerState<EspacioScreen> {
       loading: () => const Scaffold(body: SafeArea(child: EsqueletoPantalla())),
       error: (e, _) => Scaffold(
         appBar: AppBar(),
-        body: const EstadoVacio(
+        body: EstadoVacio(
           icono: Icons.cloud_off_outlined,
           titulo: 'No pudimos cargar el campus',
           descripcion: 'Revisa tu conexión e inténtalo de nuevo.',
+          accion: FilledButton(
+            onPressed: () => ref.invalidate(campusDataProvider),
+            child: const Text('Reintentar'),
+          ),
         ),
       ),
       data: (campus) {

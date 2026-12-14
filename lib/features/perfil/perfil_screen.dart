@@ -140,19 +140,21 @@ class _TarjetaSesion extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          Presionable(
-            child: FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: UesBrand.vino,
-                minimumSize: const Size(0, 48),
+          if (AppConfig.authEnabled) ...[
+            const SizedBox(height: 16),
+            Presionable(
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: UesBrand.vino,
+                  minimumSize: const Size(0, 48),
+                ),
+                onPressed: () => context.push('/auth'),
+                icon: const Icon(Icons.login),
+                label: const Text('Iniciar sesión'),
               ),
-              onPressed: () => context.push('/auth'),
-              icon: const Icon(Icons.login),
-              label: const Text('Iniciar sesión'),
             ),
-          ),
+          ],
         ],
       ),
     );
