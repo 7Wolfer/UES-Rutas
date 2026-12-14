@@ -20,6 +20,7 @@ class CredencializacionScreen extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Credencialización'),
+          leading: regresoAPerfil(context),
           bottom: const TabBar(
             tabs: [
               Tab(text: 'Credencial'),
@@ -247,7 +248,7 @@ class _TabCalendarioState extends ConsumerState<_TabCalendario> {
             TarjetaUes(
               child: Row(
                 children: [
-                  Icon(Icons.school_outlined, color: cs.secondary),
+                  const IconoCuadro(Icons.school_outlined),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -479,7 +480,6 @@ class _TabRequisitos extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     return ListView(
       padding: EdgeInsets.fromLTRB(
           20, 20, 20, 32 + MediaQuery.viewPaddingOf(context).bottom),
@@ -489,7 +489,7 @@ class _TabRequisitos extends StatelessWidget {
         const SizedBox(height: 12),
         ..._pasos.map((p) => ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(p.$2, color: cs.secondary),
+              leading: IconoCuadro(p.$2),
               title: Text(p.$1),
             )),
         const SizedBox(height: 16),

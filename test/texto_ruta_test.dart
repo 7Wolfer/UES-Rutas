@@ -40,10 +40,10 @@ void main() {
     test('a ≤15 m', () {
       // ~11 m al norte de un destino sin polígono
       final sinPoli = _lugar('s', 29.1200, -110.9600);
-      expect(yaEstasEnDestino(_lugar('o', 29.12010, -110.9600), sinPoli),
-          isTrue);
-      expect(yaEstasEnDestino(_lugar('o', 29.12030, -110.9600), sinPoli),
-          isFalse);
+      expect(
+          yaEstasEnDestino(_lugar('o', 29.12010, -110.9600), sinPoli), isTrue);
+      expect(
+          yaEstasEnDestino(_lugar('o', 29.12030, -110.9600), sinPoli), isFalse);
     });
     test('dentro del polígono aunque esté a más de 15 m del punto', () {
       final grande = _lugar('g', 29.1200, -110.9600, poli: const [
@@ -52,12 +52,11 @@ void main() {
         Punto(29.1210, -110.9590),
         Punto(29.1210, -110.9610),
       ]);
-      expect(yaEstasEnDestino(_lugar('o', 29.1195, -110.9605), grande),
-          isTrue);
+      expect(yaEstasEnDestino(_lugar('o', 29.1195, -110.9605), grande), isTrue);
     });
     test('lejos y fuera', () {
-      expect(yaEstasEnDestino(_lugar('o', 29.1230, -110.9600), destino),
-          isFalse);
+      expect(
+          yaEstasEnDestino(_lugar('o', 29.1230, -110.9600), destino), isFalse);
     });
   });
 }

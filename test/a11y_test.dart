@@ -16,6 +16,8 @@ import 'package:ues_rutas/design_system/widgets.dart';
 import 'package:ues_rutas/features/ajustes/ajustes_screen.dart';
 import 'package:ues_rutas/features/ajustes/settings_controller.dart';
 import 'package:ues_rutas/features/credencializacion/credencializacion_screen.dart';
+import 'package:ues_rutas/features/docente/docente_screen.dart';
+import 'package:ues_rutas/features/espacio/espacio_screen.dart';
 import 'package:ues_rutas/features/explorar/explorar_screen.dart';
 import 'package:ues_rutas/features/home/filtro_categorias_sheet.dart';
 import 'package:ues_rutas/features/notificaciones/notificaciones_screen.dart';
@@ -89,14 +91,39 @@ void main() {
       });
     }
 
-    testWidgets('Ajustes: toques, etiquetas y contraste', (tester) async {
-      final handle = tester.ensureSemantics();
-      await bombear(tester, const AjustesScreen());
+    for (final oscuro in [false, true]) {
+      final modo = oscuro ? 'oscuro' : 'claro';
+      final pantallas = <String, Widget Function()>{
+        'Ajustes': () => const AjustesScreen(),
+        'Credencialización': () => const CredencializacionScreen(),
+        'Ficha de espacio': () => const EspacioScreen(id: 'lug_edificio_a'),
+        'Docente': () => const DocenteScreen(id: 'doc_martinez'),
+      };
+      pantallas.forEach((nombre, crear) {
+        testWidgets('$nombre ($modo): toques, etiquetas y contraste',
+            (tester) async {
+          final handle = tester.ensureSemantics();
+          await bombear(tester, crear(), oscuro: oscuro);
+          await tester.pump(const Duration(milliseconds: 600));
 
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-      handle.dispose();
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          handle.dispose();
+        });
+      });
+    }
+
+    testWidgets(
+        'Ajustes y Credencialización abiertas por enlace directo '
+        'tienen flecha de regreso', (tester) async {
+      for (final pantalla in [
+        const AjustesScreen(),
+        const CredencializacionScreen(),
+      ]) {
+        await bombear(tester, pantalla);
+        expect(find.byTooltip('Regresar'), findsOneWidget);
+      }
     });
 
     testWidgets('Notificaciones: toques y etiquetas', (tester) async {

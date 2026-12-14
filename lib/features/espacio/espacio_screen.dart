@@ -129,7 +129,7 @@ class _EspacioScreenState extends ConsumerState<EspacioScreen> {
               ),
               const SizedBox(height: 20),
               ClipRRect(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(20),
                 child: SizedBox(
                   height: 220,
                   child: ExcludeSemantics(

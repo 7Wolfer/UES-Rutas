@@ -115,7 +115,7 @@ class DocenteScreen extends ConsumerWidget {
                     style: Theme.of(context)
                         .textTheme
                         .titleSmall
-                        ?.copyWith(color: cs.secondary),
+                        ?.copyWith(color: cs.primary),
                   ),
                 ),
                 ...porDia[dia]!.map((a) => _FilaClase(
@@ -147,9 +147,7 @@ class _FilaInfo extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(
           children: [
-            Icon(icono,
-                size: 20,
-                color: Theme.of(context).colorScheme.onSurfaceVariant),
+            IconoCuadro(icono, tamano: 36),
             const SizedBox(width: 12),
             Expanded(
                 child:

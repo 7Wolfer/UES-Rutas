@@ -16,7 +16,10 @@ class AjustesScreen extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Ajustes')),
+      appBar: AppBar(
+        title: const Text('Ajustes'),
+        leading: regresoAPerfil(context),
+      ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
             20, 12, 20, 32 + MediaQuery.viewPaddingOf(context).bottom),
@@ -77,7 +80,7 @@ class AjustesScreen extends ConsumerWidget {
           TarjetaUes(
             child: Row(
               children: [
-                Icon(Icons.badge_outlined, color: cs.onSurfaceVariant),
+                const IconoCuadro(Icons.badge_outlined),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -119,7 +122,7 @@ class AjustesScreen extends ConsumerWidget {
           if (AppConfig.mostrarCatalogoDiseno)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.palette_outlined),
+              leading: const IconoCuadro(Icons.palette_outlined),
               title: const Text('Sistema de diseño UES'),
               subtitle: const Text('Colores, tipografía y componentes'),
               trailing: const Icon(Icons.chevron_right),
@@ -127,7 +130,7 @@ class AjustesScreen extends ConsumerWidget {
             ),
           const ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.dataset_outlined),
+            leading: IconoCuadro(Icons.dataset_outlined),
             title: Text('Datos de prueba'),
             subtitle: Text(
                 'Edificios, aulas y docentes son ejemplos para la demo. Se '
@@ -135,7 +138,7 @@ class AjustesScreen extends ConsumerWidget {
           ),
           const ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.info_outline),
+            leading: IconoCuadro(Icons.info_outline),
             title: Text('Versión'),
             subtitle: Text(
                 '${AppConfig.nombreApp} ${AppConfig.version} · avance de prácticas'),

@@ -13,8 +13,7 @@ class _Anfitrion extends StatefulWidget {
   State<_Anfitrion> createState() => _AnfitrionState();
 }
 
-class _AnfitrionState extends State<_Anfitrion>
-    with TickerProviderStateMixin {
+class _AnfitrionState extends State<_Anfitrion> with TickerProviderStateMixin {
   late final CamaraAnimada camara;
 
   @override

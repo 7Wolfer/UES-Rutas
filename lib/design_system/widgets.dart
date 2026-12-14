@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../core/brand.dart';
 import '../core/movimiento.dart';
@@ -241,7 +242,10 @@ class PastillaAccesible extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const azul = Color(0xFF2457A6);
+    // En oscuro el azul institucional no contrasta: se usa uno claro.
+    final azul = Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFF9CC0FF)
+        : const Color(0xFF2457A6);
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: compacta ? 6 : 10,
@@ -254,7 +258,7 @@ class PastillaAccesible extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.accessible, size: 15, color: azul),
+          Icon(Icons.accessible, size: 15, color: azul),
           if (!compacta) ...[
             const SizedBox(width: 4),
             Text(
@@ -388,7 +392,7 @@ class EncabezadoSeccion extends StatelessWidget {
   }
 }
 
-/// Tarjeta táctil genérica (borde, radio 16, sin sombra).
+/// Tarjeta táctil genérica (borde, radio 20, sin sombra).
 class TarjetaUes extends StatelessWidget {
   const TarjetaUes({super.key, required this.child, this.onTap, this.padding});
 
@@ -401,13 +405,13 @@ class TarjetaUes extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return Material(
       color: Theme.of(context).cardTheme.color ?? cs.surface,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(20),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         onTap: onTap,
         child: Ink(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(color: cs.outlineVariant),
           ),
           child: Padding(
@@ -568,4 +572,44 @@ class HandleHoja extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Ícono de opción dentro de un cuadro redondeado con el color al 10 %
+/// (docs/DISENO.md). Decorativo: el texto de al lado lo describe.
+class IconoCuadro extends StatelessWidget {
+  const IconoCuadro(this.icono, {super.key, this.color, this.tamano = 40});
+
+  final IconData icono;
+
+  /// Por omisión, el vino (`primary`).
+  final Color? color;
+  final double tamano;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = color ?? Theme.of(context).colorScheme.primary;
+    return ExcludeSemantics(
+      child: Container(
+        width: tamano,
+        height: tamano,
+        decoration: BoxDecoration(
+          color: c.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(icono, color: c, size: tamano * 0.5),
+      ),
+    );
+  }
+}
+
+/// Flecha de regreso para pantallas que pueden abrirse por enlace directo:
+/// si no hay a dónde volver (`canPop` falso) lleva a Perfil. Devuelve `null`
+/// cuando el AppBar ya pone su propia flecha.
+Widget? regresoAPerfil(BuildContext context) {
+  if (Navigator.of(context).canPop()) return null;
+  return IconButton(
+    icon: const Icon(Icons.arrow_back),
+    tooltip: 'Regresar',
+    onPressed: () => GoRouter.maybeOf(context)?.go('/perfil'),
+  );
 }
