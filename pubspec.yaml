@@ -52,7 +52,7 @@ dependencies:
   collection: ^1.19.0
   intl: ^0.20.2
   share_plus: ^13.3.0
-
+  lucide_icons_flutter: ^4.0.5
 dev_dependencies:
   flutter_test:
     sdk: flutter

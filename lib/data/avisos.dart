@@ -2,14 +2,15 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/brand.dart';
 
 enum CategoriaAviso {
-  importante('Aviso importante', Icons.warning_amber_rounded, UesBrand.error),
-  ruta('Rutas y accesos', Icons.alt_route, Color(0xFF2457A6)),
-  evento('Evento del campus', Icons.event, UesBrand.vino),
-  general('General', Icons.campaign_outlined, UesBrand.naranjaOscuro);
+  importante('Aviso importante', LucideIcons.triangleAlert, UesBrand.error),
+  ruta('Rutas y accesos', LucideIcons.signpost, Color(0xFF2457A6)),
+  evento('Evento del campus', LucideIcons.calendar, UesBrand.vino),
+  general('General', LucideIcons.megaphone, UesBrand.naranjaOscuro);
 
   const CategoriaAviso(this.etiqueta, this.icono, this.color);
   final String etiqueta;

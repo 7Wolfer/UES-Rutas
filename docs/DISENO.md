@@ -83,3 +83,11 @@ Reglas:
 - Pruebas de accesibilidad (`test/a11y_test.dart`): tamaño de toque, etiquetas y
   contraste, en claro y oscuro, para cada pantalla nueva.
 - Revisar en tamaño de teléfono (390 × 844) en claro y oscuro antes de integrar.
+
+## Íconos (tarea 48, parte 1)
+
+- Set único: **Lucide** (`lucide_icons_flutter`, licencia ISC/MIT), trazo uniforme. Phosphor se
+  descartó porque su paquete no compila con Flutter 3.47 (`IconData` es `final`).
+- Ya migrados: categorías del mapa (`CategoriaMapa`), barra inferior y categorías de avisos.
+- Pendiente: íconos sueltos de `Icons.*` en pantallas (búsqueda, cerrar, pasos de ruta, perfil) y
+  fondo circular suave por categoría. Detalles de plantilla por revisar: sombras genéricas.

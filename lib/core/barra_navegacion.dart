@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../data/providers.dart';
 import 'animaciones.dart';
@@ -19,21 +20,21 @@ class EstructuraPestanas extends ConsumerWidget {
 
   static const destinos =
       <({String etiqueta, IconData icono, IconData activo})>[
-    (etiqueta: 'Mapa', icono: Icons.map_outlined, activo: Icons.map),
+    (etiqueta: 'Mapa', icono: LucideIcons.map, activo: Icons.map),
     (
       etiqueta: 'Explorar',
-      icono: Icons.explore_outlined,
-      activo: Icons.explore
+      icono: LucideIcons.compass,
+      activo: LucideIcons.compass
     ),
     (
       etiqueta: 'Avisos',
-      icono: Icons.notifications_none_rounded,
-      activo: Icons.notifications_rounded,
+      icono: LucideIcons.bell,
+      activo: LucideIcons.bell,
     ),
     (
       etiqueta: 'Perfil',
-      icono: Icons.person_outline_rounded,
-      activo: Icons.person_rounded,
+      icono: LucideIcons.user,
+      activo: LucideIcons.user,
     ),
   ];
 

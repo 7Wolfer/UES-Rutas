@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Constantes de identidad gráfica de la Universidad Estatal de Sonora.
 ///
@@ -54,18 +55,18 @@ abstract final class UesBrand {
 /// Colores de categoría para el mapa. Extensión digital: dan legibilidad al
 /// mapa sin sustituir la paleta institucional. **Validar con DDIIUES.**
 enum CategoriaMapa {
-  aula('Aula', Color(0xFF8E1537), Icons.meeting_room_outlined),
-  edificio('Edificio', Color(0xFF8E1537), Icons.apartment_outlined),
-  laboratorio('Laboratorio', Color(0xFF5E4B8B), Icons.science_outlined),
-  oficina('Oficina', Color(0xFF6D4B54), Icons.badge_outlined),
-  servicios('Servicios', Color(0xFF3F6B7D), Icons.wc_outlined),
-  alimentos('Cafetería', Color(0xFFB4531F), Icons.restaurant_outlined),
-  biblioteca('Biblioteca', Color(0xFF4A5240), Icons.local_library_outlined),
+  aula('Aula', Color(0xFF8E1537), LucideIcons.doorOpen),
+  edificio('Edificio', Color(0xFF8E1537), LucideIcons.building),
+  laboratorio('Laboratorio', Color(0xFF5E4B8B), LucideIcons.flaskConical),
+  oficina('Oficina', Color(0xFF6D4B54), LucideIcons.briefcase),
+  servicios('Servicios', Color(0xFF3F6B7D), LucideIcons.bath),
+  alimentos('Cafetería', Color(0xFFB4531F), LucideIcons.utensils),
+  biblioteca('Biblioteca', Color(0xFF4A5240), LucideIcons.libraryBig),
   estacionamiento(
-      'Estacionamiento', Color(0xFF5B5563), Icons.local_parking_outlined),
-  salud('Salud', Color(0xFF1E7A5B), Icons.local_hospital_outlined),
-  accesibilidad('Accesibilidad', Color(0xFF2457A6), Icons.accessible_outlined),
-  deportivo('Deportivo', Color(0xFF7A5B1E), Icons.sports_basketball_outlined);
+      'Estacionamiento', Color(0xFF5B5563), LucideIcons.car),
+  salud('Salud', Color(0xFF1E7A5B), LucideIcons.hospital),
+  accesibilidad('Accesibilidad', Color(0xFF2457A6), LucideIcons.accessibility),
+  deportivo('Deportivo', Color(0xFF7A5B1E), LucideIcons.dumbbell);
 
   const CategoriaMapa(this.etiqueta, this.color, this.icono);
 
