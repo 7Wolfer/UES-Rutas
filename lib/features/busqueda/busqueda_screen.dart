@@ -70,10 +70,15 @@ class _BusquedaScreenState extends ConsumerState<BusquedaScreen> {
                   'Aulas, edificios, servicios o el nombre de un docente.',
             )
           : resultados.isEmpty
-              ? const EstadoVacio(
+              ? EstadoVacio(
                   icono: Icons.search_off,
                   titulo: 'Sin resultados',
-                  descripcion: 'Prueba con otro término.',
+                  descripcion: 'Prueba con otro término o explora por tipo.',
+                  accion: OutlinedButton.icon(
+                    onPressed: () => context.go('/explorar'),
+                    icon: const Icon(Icons.grid_view_outlined),
+                    label: const Text('Ver todas las categorías'),
+                  ),
                 )
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),

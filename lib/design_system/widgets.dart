@@ -450,12 +450,27 @@ class EstadoVacio extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icono, size: 44, color: cs.onSurfaceVariant),
-            const SizedBox(height: 12),
+            // Círculo vino suave: da calidez sin imágenes externas.
+            ExcludeSemantics(
+              child: Container(
+                key: const ValueKey('estado_vacio_circulo'),
+                width: 88,
+                height: 88,
+                decoration: BoxDecoration(
+                  color: cs.primary.withValues(alpha: 0.10),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icono, size: 40, color: cs.primary),
+              ),
+            ),
+            const SizedBox(height: 16),
             Text(
               titulo,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
             ),
             if (descripcion != null) ...[
               const SizedBox(height: 4),
