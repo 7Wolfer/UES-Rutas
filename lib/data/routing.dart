@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'campus_geo.dart';
 import 'geo.dart';
+import 'indicaciones.dart';
 import 'models.dart';
 
 /// Velocidades al caminar (m/s) que ofrece Ajustes.
@@ -441,58 +442,13 @@ class MotorRutas {
     );
   }
 
-  /// Pasos legibles de la ruta (versión breve, para la lista de indicaciones).
+  /// Pasos legibles de la ruta (ver `indicaciones.dart`).
   List<PasoRuta> describir(
     RutaCalculada r, {
     required Lugar origen,
     required Lugar destino,
-  }) {
-    if (r.sinRuta || r.puntos.length < 2) return const [];
-    final llegada = r.llegadaExterna;
-    final pasos = <PasoRuta>[
-      if (llegada == null)
-        PasoRuta(Icons.trip_origin, 'Sales de ${origen.nombre}')
-      else
-        PasoRuta(Icons.directions_car,
-            'Llega al campus por el ${llegada.acceso.nombre}',
-            distanciaM: llegada.distanciaRecta),
-    ];
-
-    var caminado = 0.0;
-    void volcar() {
-      if (caminado > 8) {
-        pasos.add(PasoRuta(
-          Icons.directions_walk,
-          'Caminas ${caminado.round()} m por el campus',
-          distanciaM: caminado,
-        ));
-      }
-      caminado = 0;
-    }
-
-    for (var i = 0; i < r.tipos.length; i++) {
-      final d = r.acumulado[i + 1] - r.acumulado[i];
-      switch (r.tipos[i]) {
-        case TipoArista.escalera:
-          volcar();
-          pasos.add(PasoRuta(Icons.stairs_outlined, 'Tomas la escalinata',
-              distanciaM: d));
-        case TipoArista.rampa:
-          volcar();
-          pasos.add(PasoRuta(Icons.accessible, 'Tomas la rampa de acceso',
-              distanciaM: d));
-        case TipoArista.elevador:
-          volcar();
-          pasos.add(PasoRuta(Icons.elevator_outlined, 'Tomas el elevador',
-              distanciaM: d));
-        default:
-          caminado += d;
-      }
-    }
-    volcar();
-    pasos.add(PasoRuta(Icons.place, 'Llegas a ${destino.nombre}'));
-    return pasos;
-  }
+  }) =>
+      generarIndicaciones(r, origen: origen, destino: destino, geo: geo);
 }
 
 /// Un paso de la lista de indicaciones.
