@@ -55,6 +55,15 @@ void main() {
     expect(find.text('VISTA PREVIA'), findsOneWidget);
     expect(find.text('Terminar'), findsOneWidget);
 
+    // Alterna entre norte arriba y rumbo arriba.
+    expect(find.byIcon(Icons.explore_outlined), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.explore_outlined));
+    await tester.pump();
+    expect(find.byIcon(Icons.navigation_outlined), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.navigation_outlined));
+    await tester.pump();
+    expect(find.byIcon(Icons.explore_outlined), findsOneWidget);
+
     // Deja correr la simulación hasta la llegada.
     for (var i = 0; i < 400 && find.text('Cerrar').evaluate().isEmpty; i++) {
       await tester.pump(const Duration(seconds: 1));

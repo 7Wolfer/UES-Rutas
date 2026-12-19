@@ -15,6 +15,7 @@ import '../../design_system/widgets.dart';
 import '../../services/posicion/fuente_gps.dart';
 import '../../services/posicion/fuente_simulada.dart';
 import '../../services/posicion/lectura_posicion.dart';
+import '../../services/rumbo_service.dart';
 import '../mapa/capa_usuario.dart';
 import '../mapa/mapa_campus.dart';
 import '../ruta/texto_ruta.dart';
@@ -30,12 +31,16 @@ class NavegacionScreen extends ConsumerStatefulWidget {
     this.origenId = 'lug_acceso_principal',
     this.accesible = false,
     this.simulada = false,
+    this.brujula,
   });
 
   final String destinoId;
   final String origenId;
   final bool accesible;
   final bool simulada;
+
+  /// Fuente de rumbo; por omisión la brújula del dispositivo (sustituible en pruebas).
+  final FuenteBrujula? brujula;
 
   @override
   ConsumerState<NavegacionScreen> createState() => _NavegacionScreenState();
@@ -47,9 +52,60 @@ class _NavegacionScreenState extends ConsumerState<NavegacionScreen> {
   void Function()? _quitarEscucha;
   EstadoNavegacion _estado = const EstadoNavegacion();
   bool _sinPermiso = false;
+  ModoMapa _modo = ModoMapa.norteArriba;
+  StreamSubscription<double>? _subBrujula;
+  double? _rumboBrujula;
+  final _suaveGps = SuavizadorRumbo(factor: 0.35);
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.simulada) {
+      final b = widget.brujula ?? BrujulaDispositivo();
+      if (b.disponible) {
+        _subBrujula = b.rumbos.listen((r) {
+          if (!mounted) return;
+          setState(() => _rumboBrujula = r);
+          _aplicarRotacion();
+        }, onError: (Object _) {});
+      }
+    }
+  }
+
+  /// Rumbo vigente: brújula, o el del GPS/ruta si la persona camina.
+  double? get _rumbo {
+    final l = _estado.ultima;
+    final gps = l?.rumboGrados;
+    final r = elegirRumbo(
+        brujula: _rumboBrujula, gps: gps, velocidadMs: l?.velocidadMs);
+    if (r == null || _rumboBrujula != null) return r;
+    return _suaveGps.suavizar(r);
+  }
+
+  void _aplicarRotacion() {
+    try {
+      if (_modo == ModoMapa.rumboArriba) {
+        _map.rotate(rotacionParaRumbo(_rumbo));
+      }
+    } catch (_) {
+      // El mapa aún no está montado.
+    }
+  }
+
+  void _alternarModo() {
+    setState(() => _modo = _modo == ModoMapa.norteArriba
+        ? ModoMapa.rumboArriba
+        : ModoMapa.norteArriba);
+    try {
+      _map.rotate(_modo == ModoMapa.rumboArriba
+          ? rotacionParaRumbo(_rumbo)
+          : 0);
+    } catch (_) {}
+  }
 
   @override
   void dispose() {
+    _subBrujula?.cancel();
     _quitarEscucha?.call();
     _ctrl?.dispose();
     super.dispose();
@@ -113,7 +169,12 @@ class _NavegacionScreenState extends ConsumerState<NavegacionScreen> {
     final p = e.puntoEnRuta;
     if (p == null || !e.enCurso) return;
     try {
-      _map.move(p.toLatLng(), 18.5);
+      if (_modo == ModoMapa.rumboArriba) {
+        _map.moveAndRotate(
+            p.toLatLng(), 18.5, rotacionParaRumbo(_rumbo));
+      } else {
+        _map.move(p.toLatLng(), 18.5);
+      }
     } catch (_) {
       // El mapa aún no está montado: se ignora este cuadro.
     }
@@ -218,6 +279,8 @@ class _NavegacionScreenState extends ConsumerState<NavegacionScreen> {
             ruta: ctrl.ruta,
             avanceRuta: e.avanceM,
             lugarDestacadoId: destino.id,
+            rotarPines: _modo == ModoMapa.rumboArriba,
+            permitirRotacion: _modo == ModoMapa.rumboArriba,
             usuario: p == null
                 ? null
                 : UbicacionEnMapa(
@@ -242,6 +305,25 @@ class _NavegacionScreenState extends ConsumerState<NavegacionScreen> {
               },
               aviso: e.fase == FaseNavegacion.recalculando,
               simulada: widget.simulada,
+            ),
+          ),
+        ),
+        SafeArea(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: Tooltip(
+                message: _modo == ModoMapa.rumboArriba
+                    ? 'Mapa con el norte arriba'
+                    : 'Mapa con tu rumbo arriba',
+                child: IconButton.filledTonal(
+                  onPressed: _alternarModo,
+                  icon: Icon(_modo == ModoMapa.rumboArriba
+                      ? Icons.navigation_outlined
+                      : Icons.explore_outlined),
+                ),
+              ),
             ),
           ),
         ),

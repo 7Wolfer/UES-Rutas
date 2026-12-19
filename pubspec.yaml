@@ -35,6 +35,7 @@ dependencies:
 
   # Ubicación del usuario
   geolocator: ^13.0.2
+  flutter_compass: ^0.8.1
 
   # Abrir WhatsApp / teléfono
   url_launcher: ^6.3.1
