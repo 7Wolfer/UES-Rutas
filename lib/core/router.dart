@@ -4,19 +4,22 @@ import 'package:go_router/go_router.dart';
 
 import '../design_system/catalogo_screen.dart';
 import '../design_system/widgets.dart';
-import '../features/ajustes/ajustes_screen.dart';
-import '../features/auth/auth_screen.dart';
+import '../features/ajustes/ajustes_screen.dart' deferred as ajustes;
+import '../features/auth/auth_screen.dart' deferred as auth;
 import '../features/busqueda/busqueda_screen.dart';
-import '../features/credencializacion/credencializacion_screen.dart';
-import '../features/docente/docente_screen.dart';
+import '../features/credencializacion/credencializacion_screen.dart'
+    deferred as credencial;
+import '../features/docente/docente_screen.dart' deferred as docente;
 import '../features/espacio/espacio_screen.dart';
 import '../features/explorar/explorar_screen.dart';
 import '../features/home/mapa_home_screen.dart';
-import '../features/notificaciones/notificaciones_ajustes_screen.dart';
+import '../features/notificaciones/notificaciones_ajustes_screen.dart'
+    deferred as notifajustes;
 import '../features/notificaciones/notificaciones_screen.dart';
 import '../features/perfil/perfil_screen.dart';
 import '../features/ruta/ruta_screen.dart';
 import 'barra_navegacion.dart';
+import 'carga_diferida.dart';
 
 final _raiz = GlobalKey<NavigatorState>(debugLabel: 'raiz');
 
@@ -59,7 +62,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 GoRoute(
                   path: 'ajustes',
                   parentNavigatorKey: _raiz,
-                  builder: (c, s) => const NotificacionesAjustesScreen(),
+                  builder: (c, s) => CargaDiferida(
+                      cargar: notifajustes.loadLibrary,
+                      construir: () =>
+                          notifajustes.NotificacionesAjustesScreen()),
                 ),
               ],
             ),
@@ -74,15 +80,20 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/credencializacion',
-        builder: (c, s) => const CredencializacionScreen(),
+        builder: (c, s) => CargaDiferida(
+            cargar: credencial.loadLibrary,
+            construir: () => credencial.CredencializacionScreen()),
       ),
       GoRoute(
         path: '/ajustes',
-        builder: (c, s) => const AjustesScreen(),
+        builder: (c, s) => CargaDiferida(
+            cargar: ajustes.loadLibrary,
+            construir: () => ajustes.AjustesScreen()),
       ),
       GoRoute(
         path: '/auth',
-        builder: (c, s) => const AuthScreen(),
+        builder: (c, s) => CargaDiferida(
+            cargar: auth.loadLibrary, construir: () => auth.AuthScreen()),
       ),
       GoRoute(
         path: '/buscar',
@@ -95,7 +106,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/docente/:id',
-        builder: (c, s) => DocenteScreen(id: s.pathParameters['id']!),
+        builder: (c, s) => CargaDiferida(
+          cargar: docente.loadLibrary,
+          construir: () => docente.DocenteScreen(id: s.pathParameters['id']!),
+        ),
       ),
       GoRoute(
         path: '/ruta',
