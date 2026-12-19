@@ -13,9 +13,11 @@ import '../../design_system/widgets.dart';
 import '../../services/posicion/fuente_gps.dart';
 import '../../services/posicion/fuente_simulada.dart';
 import '../../services/posicion/lectura_posicion.dart';
+import '../../services/voz_service.dart';
 import '../mapa/capa_usuario.dart';
 import '../mapa/mapa_campus.dart';
 import '../ruta/texto_ruta.dart';
+import 'anunciador_voz.dart';
 import 'navegacion_controller.dart';
 
 /// Navegación guiada: banner con el paso actual, mapa que sigue a la persona y
@@ -45,10 +47,15 @@ class _NavegacionScreenState extends ConsumerState<NavegacionScreen> {
   void Function()? _quitarEscucha;
   EstadoNavegacion _estado = const EstadoNavegacion();
   bool _sinPermiso = false;
+  AnunciadorVoz? _voz;
+  PantallaEncendida? _pantalla;
+  bool _vozActiva = true;
 
   @override
   void dispose() {
     _quitarEscucha?.call();
+    unawaited(_voz?.detener() ?? Future<void>.value());
+    unawaited(_pantalla?.liberar() ?? Future<void>.value());
     _ctrl?.dispose();
     super.dispose();
   }
@@ -67,11 +74,17 @@ class _NavegacionScreenState extends ConsumerState<NavegacionScreen> {
       alDesviarse: (l) => _recalcular(motor, destino, l),
     );
     _ctrl = ctrl;
+    final voz = AnunciadorVoz(ref.read(vozProvider),
+        destino: destino.nombre, activa: _vozActiva);
+    _voz = voz;
+    _pantalla = ref.read(pantallaEncendidaProvider);
+    unawaited(_pantalla!.activar());
     _estado = EstadoNavegacion(restanteM: ruta.distancia);
     _quitarEscucha = ctrl.addListener((e) {
       if (!mounted) return;
       setState(() => _estado = e);
       _seguir(e);
+      unawaited(voz.alCambiar(e, ctrl.pasos));
     }, fireImmediately: false);
     unawaited(ctrl.iniciar().then((ok) {
       if (mounted && !ok) setState(() => _sinPermiso = true);
@@ -96,6 +109,17 @@ class _NavegacionScreenState extends ConsumerState<NavegacionScreen> {
       _map.move(p.toLatLng(), 18.5);
     } catch (_) {
       // El mapa aún no está montado: se ignora este cuadro.
+    }
+  }
+
+  void _alternarVoz() {
+    final voz = _voz;
+    if (voz == null) return;
+    setState(() => _vozActiva = !_vozActiva);
+    if (_vozActiva) {
+      voz.activa = true;
+    } else {
+      unawaited(voz.silenciar());
     }
   }
 
@@ -222,6 +246,8 @@ class _NavegacionScreenState extends ConsumerState<NavegacionScreen> {
               },
               aviso: e.fase == FaseNavegacion.recalculando,
               simulada: widget.simulada,
+              vozActiva: _vozActiva,
+              onVoz: _alternarVoz,
             ),
           ),
         ),
@@ -245,11 +271,15 @@ class _Banner extends StatelessWidget {
       {required this.icono,
       required this.texto,
       required this.aviso,
-      required this.simulada});
+      required this.simulada,
+      required this.vozActiva,
+      required this.onVoz});
   final IconData icono;
   final String texto;
   final bool aviso;
   final bool simulada;
+  final bool vozActiva;
+  final VoidCallback onVoz;
 
   @override
   Widget build(BuildContext context) {
@@ -284,6 +314,12 @@ class _Banner extends StatelessWidget {
                           ?.copyWith(color: tinta)),
                 ],
               ),
+            ),
+            IconButton(
+              tooltip: vozActiva ? 'Silenciar la voz' : 'Activar la voz',
+              onPressed: onVoz,
+              icon: Icon(vozActiva ? Icons.volume_up : Icons.volume_off,
+                  color: tinta),
             ),
           ],
         ),

@@ -10,6 +10,21 @@ import 'package:ues_rutas/data/campus_repository.dart';
 import 'package:ues_rutas/data/providers.dart';
 import 'package:ues_rutas/features/ajustes/settings_controller.dart';
 import 'package:ues_rutas/features/navegacion/navegacion_screen.dart';
+import 'package:ues_rutas/services/voz_service.dart';
+
+class _VozMuda implements VozService {
+  @override
+  Future<void> hablar(String texto) async {}
+  @override
+  Future<void> detener() async {}
+}
+
+class _PantallaMuda implements PantallaEncendida {
+  @override
+  Future<void> activar() async {}
+  @override
+  Future<void> liberar() async {}
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -38,6 +53,8 @@ void main() {
         sharedPrefsProvider.overrideWithValue(prefs),
         campusDataProvider.overrideWith((ref) => data!),
         teselasBundledProvider.overrideWithValue(teselas!),
+        vozProvider.overrideWithValue(_VozMuda()),
+        pantallaEncendidaProvider.overrideWithValue(_PantallaMuda()),
       ],
       child: MaterialApp(
         theme: UesTheme.light,
