@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../core/hapticos.dart';
+import '../../core/movimiento.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../data/routing.dart';
@@ -70,12 +72,30 @@ class _NavegacionScreenState extends ConsumerState<NavegacionScreen> {
     _estado = EstadoNavegacion(restanteM: ruta.distancia);
     _quitarEscucha = ctrl.addListener((e) {
       if (!mounted) return;
+      final previo = _estado;
       setState(() => _estado = e);
       _seguir(e);
+      _vibrar(previo, e);
     }, fireImmediately: false);
     unawaited(ctrl.iniciar().then((ok) {
       if (mounted && !ok) setState(() => _sinPermiso = true);
     }));
+  }
+
+  /// Vibra al llegar, al desviarse y al pasar a una nueva maniobra.
+  void _vibrar(EstadoNavegacion antes, EstadoNavegacion ahora) {
+    final h = ref.read(hapticosProvider);
+    if (ahora.fase == FaseNavegacion.llegada &&
+        antes.fase != FaseNavegacion.llegada) {
+      unawaited(h.sentir(EventoHaptico.llegada));
+    } else if (ahora.fase == FaseNavegacion.recalculando &&
+        antes.fase != FaseNavegacion.recalculando) {
+      unawaited(h.sentir(EventoHaptico.recalculo));
+    } else if (ahora.enCurso &&
+        antes.fase == ahora.fase &&
+        ahora.indicePaso != antes.indicePaso) {
+      unawaited(h.sentir(EventoHaptico.maniobra));
+    }
   }
 
   void _recalcular(MotorRutas motor, Lugar destino, LecturaPosicion l) {
@@ -227,15 +247,96 @@ class _NavegacionScreenState extends ConsumerState<NavegacionScreen> {
         ),
         Align(
           alignment: Alignment.bottomCenter,
-          child: _Panel(
-            minutos: llegada ? '¡Listo!' : duracionLegible(restante),
-            distancia: '${e.restanteM.round()} m',
-            hora: llegada ? '—' : hora.format(context),
-            etiquetaBoton: llegada ? 'Cerrar' : 'Terminar',
-            onBoton: llegada ? _cerrar : _confirmarTerminar,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (llegada)
+                TarjetaLlegada(
+                  destino: destino.nombre,
+                  lado: ladoEntrada(pasos.isEmpty ? null : pasos.last.texto),
+                ),
+              _Panel(
+                minutos: llegada ? '¡Listo!' : duracionLegible(restante),
+                distancia: '${e.restanteM.round()} m',
+                hora: llegada ? '—' : hora.format(context),
+                etiquetaBoton: llegada ? 'Cerrar' : 'Terminar',
+                onBoton: llegada ? _cerrar : _confirmarTerminar,
+              ),
+            ],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Parte "la entrada queda …" del último paso de las indicaciones, o null.
+String? ladoEntrada(String? textoLlegada) {
+  if (textoLlegada == null) return null;
+  final i = textoLlegada.indexOf('; ');
+  if (i < 0) return null;
+  final t = textoLlegada.substring(i + 2).trim();
+  if (t.isEmpty) return null;
+  return t[0].toUpperCase() + t.substring(1);
+}
+
+/// Tarjeta de llegada: sello que crece con rebote en 900 ms (sin animación con
+/// "reducir movimiento") y el lado donde queda la entrada.
+class TarjetaLlegada extends StatelessWidget {
+  const TarjetaLlegada({super.key, required this.destino, this.lado});
+  final String destino;
+  final String? lado;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final sello = Container(
+      width: 56,
+      height: 56,
+      decoration: BoxDecoration(
+          color: cs.primary.withValues(alpha: 0.12), shape: BoxShape.circle),
+      child: Icon(Icons.check_rounded, color: cs.primary, size: 36),
+    );
+    final animado = Movimiento.reducido(context)
+        ? sello
+        : TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: Movimiento.celebracion,
+            curve: Movimiento.rebote,
+            builder: (c, t, child) => Transform.scale(
+                scale: t.clamp(0.0, 1.2), child: child),
+            child: sello,
+          );
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: cs.surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: cs.outlineVariant),
+        ),
+        child: Row(
+          children: [
+            animado,
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('¡Llegaste!', style: tt.titleMedium),
+                  Text(destino,
+                      style:
+                          tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+                  if (lado != null) Text(lado!, style: tt.bodyMedium),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ues_rutas/core/movimiento.dart';
 import 'package:ues_rutas/core/theme.dart';
 import 'package:ues_rutas/data/campus_repository.dart';
 import 'package:ues_rutas/data/providers.dart';
@@ -63,5 +64,38 @@ void main() {
     // Desmonta para cancelar los temporizadores de la fuente simulada.
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  test('ladoEntrada extrae el lado de la entrada del último paso', () {
+    expect(ladoEntrada('Llegas a Edificio H; la entrada queda a tu derecha'),
+        'La entrada queda a tu derecha');
+    expect(ladoEntrada('Llegas a Edificio H'), isNull);
+    expect(ladoEntrada(null), isNull);
+  });
+
+  testWidgets('la tarjeta de llegada anima 900 ms y es estática sin movimiento',
+      (tester) async {
+    Widget app({required bool reducir}) => MaterialApp(
+          theme: UesTheme.light,
+          home: MediaQuery(
+            data: MediaQueryData(disableAnimations: reducir),
+            child: const Scaffold(
+                body: TarjetaLlegada(
+                    destino: 'Edificio H', lado: 'La entrada queda de frente')),
+          ),
+        );
+
+    await tester.pumpWidget(app(reducir: false));
+    expect(find.text('¡Llegaste!'), findsOneWidget);
+    expect(find.text('La entrada queda de frente'), findsOneWidget);
+    expect(tester.hasRunningAnimations, isTrue);
+    await tester.pump(Movimiento.celebracion);
+    await tester.pumpAndSettle();
+    expect(tester.hasRunningAnimations, isFalse);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(app(reducir: true));
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isFalse);
   });
 }

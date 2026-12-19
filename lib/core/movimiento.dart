@@ -18,6 +18,9 @@ abstract final class Movimiento {
   /// Encuadres de cámara y entrada al modo de seguimiento.
   static const lenta = Durations.long2; // 500 ms
 
+  /// Celebración al llegar al destino (única animación de más de 500 ms).
+  static const celebracion = Duration(milliseconds: 900);
+
   /// Revelado de la ruta sobre el mapa.
   static const revelado = Durations.extralong1; // 700 ms
 
