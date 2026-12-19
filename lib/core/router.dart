@@ -12,6 +12,7 @@ import '../features/docente/docente_screen.dart';
 import '../features/espacio/espacio_screen.dart';
 import '../features/explorar/explorar_screen.dart';
 import '../features/home/mapa_home_screen.dart';
+import '../features/navegacion/navegacion_screen.dart';
 import '../features/notificaciones/notificaciones_ajustes_screen.dart';
 import '../features/notificaciones/notificaciones_screen.dart';
 import '../features/perfil/perfil_screen.dart';
@@ -105,6 +106,18 @@ final routerProvider = Provider<GoRouter>((ref) {
             destinoId: q['destino'] ?? 'lug_acceso_principal',
             origenId: q['origen'] ?? 'lug_acceso_principal',
             accesibleInicial: q['accesible'] == '1',
+          );
+        },
+      ),
+      GoRoute(
+        path: '/navegar',
+        builder: (c, s) {
+          final q = s.uri.queryParameters;
+          return NavegacionScreen(
+            destinoId: q['destino'] ?? 'lug_acceso_principal',
+            origenId: q['origen'] ?? 'lug_acceso_principal',
+            accesible: q['accesible'] == '1',
+            simulada: q['sim'] == '1',
           );
         },
       ),

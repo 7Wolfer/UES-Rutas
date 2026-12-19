@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/animaciones.dart';
 import '../../core/compartir.dart';
@@ -260,6 +261,32 @@ class _RutaScreenState extends ConsumerState<RutaScreen>
           ),
         ],
       ),
+      const SizedBox(height: 12),
+      if (llegada == null)
+        Row(
+          children: [
+            Expanded(
+              child: Presionable(
+                child: FilledButton.icon(
+                  onPressed: () => context.push(_urlNavegar(destino, origen)),
+                  icon: const Icon(Icons.navigation),
+                  label: const Text('Iniciar'),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Presionable(
+                child: OutlinedButton.icon(
+                  onPressed: () =>
+                      context.push('${_urlNavegar(destino, origen)}&sim=1'),
+                  icon: const Icon(Icons.play_circle_outline),
+                  label: const Text('Vista previa'),
+                ),
+              ),
+            ),
+          ],
+        ),
       const SizedBox(height: 16),
       SwitchListTile(
         contentPadding: EdgeInsets.zero,
@@ -288,6 +315,10 @@ class _RutaScreenState extends ConsumerState<RutaScreen>
       ..._pasos(context, pasos),
     ];
   }
+
+  String _urlNavegar(Lugar destino, Lugar origen) =>
+      '/navegar?destino=${destino.id}&origen=${origen.id}'
+      '${_accesible ? '&accesible=1' : ''}';
 
   List<Widget> _pasos(BuildContext context, List<PasoRuta> pasos) {
     final cs = Theme.of(context).colorScheme;
