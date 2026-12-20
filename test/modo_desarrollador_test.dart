@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ues_rutas/data/campus_geo.dart';
+import 'package:ues_rutas/data/campus_repository.dart';
+import 'package:ues_rutas/data/models.dart';
 import 'package:ues_rutas/features/ajustes/settings_controller.dart';
 import 'package:ues_rutas/features/dev/modo_desarrollador.dart';
+import 'package:ues_rutas/services/posicion/fuente_simulada.dart';
 import 'package:ues_rutas/services/posicion/lectura_posicion.dart';
 
 void main() {
@@ -67,5 +72,46 @@ void main() {
         .pumpWidget(const MaterialApp(home: Scaffold(body: MedidorCuadros())));
     expect(find.textContaining('fps'), findsOneWidget);
     await tester.pumpWidget(const MaterialApp(home: Scaffold()));
+  });
+
+  test('cambiar la velocidad de la simulación no da saltos', () {
+    final f = FuenteSimulada(ruta: [
+      const Punto(29.0, -110.9),
+      const Punto(29.001, -110.9),
+    ]);
+    final antes = f.lecturaEn(10);
+    // Misma distancia recorrida: a x2 se necesita la mitad del tiempo.
+    f.fijarMultiplicador(2);
+    expect(f.multiplicador, 2);
+    expect(f.duracionS, closeTo(f.largoM / (1.4 * 2), 1e-9));
+    expect(antes.lat, closeTo(f.lecturaEn(5).lat, 1e-9));
+  });
+
+  test('el teletransporte emite una lectura precisa y pausa la fuente',
+      () async {
+    final base = FuenteSimulada(ruta: [
+      const Punto(29.0, -110.9),
+      const Punto(29.001, -110.9),
+    ]);
+    final tele = FuenteTeletransportable(base);
+    final vistas = <LecturaPosicion>[];
+    final sub = tele.lecturas.listen(vistas.add);
+    await tele.iniciar();
+    await tele.teletransportar(const LatLng(29.0005, -110.8999));
+    await Future<void>.delayed(Duration.zero);
+    expect(vistas, isNotEmpty);
+    expect(vistas.last.lat, 29.0005);
+    expect(vistas.last.precisionM, 3);
+    expect(base.enPausa, isTrue);
+    await sub.cancel();
+    await tele.detener();
+  });
+
+  test('la capa del grafo tiene un segmento por arista', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final geo = CampusGeo(await const SeedCampusRepository().cargar());
+    final segs = CapaGrafo.segmentos(geo);
+    expect(segs.length, geo.aristaA.length);
+    expect(segs, isNotEmpty);
   });
 }

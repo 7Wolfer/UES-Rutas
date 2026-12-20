@@ -14,7 +14,7 @@ class FuenteSimulada implements FuentePosicion {
   FuenteSimulada({
     required List<Punto> ruta,
     this.velocidadMs = 1.4,
-    this.multiplicador = 1,
+    double multiplicador = 1,
     this.ruidoM = 0,
     this.desvioM = 0,
     this.desvioDesdeM,
@@ -24,6 +24,7 @@ class FuenteSimulada implements FuentePosicion {
     DateTime? inicio,
   })  : assert(ruta.length >= 2),
         assert(multiplicador > 0),
+        _multiplicador = multiplicador,
         _inicio = inicio ?? DateTime.utc(2026, 1, 1),
         _geo = GeoLocal(ruta.first) {
     _pts = [for (final p in ruta) _geo.aXY(p)];
@@ -34,7 +35,20 @@ class FuenteSimulada implements FuentePosicion {
   final double velocidadMs;
 
   /// Aceleración de la simulación: 1, 2 o 4 veces.
-  final double multiplicador;
+  double get multiplicador => _multiplicador;
+  double _multiplicador;
+
+  /// Cambia la aceleración sin saltos: conserva la distancia ya recorrida.
+  void fijarMultiplicador(double nuevo) {
+    assert(nuevo > 0);
+    final recorrido = _t * velocidadMs * _multiplicador;
+    _multiplicador = nuevo;
+    _t = recorrido / (velocidadMs * nuevo);
+  }
+
+  /// Si la emisión está en pausa.
+  bool get enPausa => _iniciada && _timer == null && !_terminada;
+  bool get _terminada => _t * velocidadMs * _multiplicador >= largoM;
 
   /// Amplitud máxima del ruido por eje, en metros.
   final double ruidoM;

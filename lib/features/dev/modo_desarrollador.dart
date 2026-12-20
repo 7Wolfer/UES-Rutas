@@ -1,7 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
 
+import '../../data/campus_geo.dart';
+import '../../data/models.dart';
+import '../../services/posicion/fuente_simulada.dart';
 import '../../services/posicion/lectura_posicion.dart';
 import '../ajustes/settings_controller.dart';
 
@@ -130,4 +137,127 @@ class _Etiqueta extends StatelessWidget {
               color: Colors.white, fontSize: 12, fontFamily: 'monospace'),
         ),
       );
+}
+
+/// Capa del grafo peatonal: todas las aristas, coloreadas por tipo.
+class CapaGrafo extends StatelessWidget {
+  const CapaGrafo({super.key, required this.geo});
+  final CampusGeo geo;
+
+  /// Segmentos (extremo A, extremo B, tipo) del grafo, para dibujar y probar.
+  static List<(LatLng, LatLng, TipoArista)> segmentos(CampusGeo geo) => [
+        for (var e = 0; e < geo.aristaA.length; e++)
+          (
+            geo.nodo(geo.aristaA[e]).punto.toLatLng(),
+            geo.nodo(geo.aristaB[e]).punto.toLatLng(),
+            geo.tipoArista(e),
+          ),
+      ];
+
+  @override
+  Widget build(BuildContext context) => PolylineLayer(polylines: [
+        for (final (a, b, tipo) in segmentos(geo))
+          Polyline(
+            points: [a, b],
+            strokeWidth: 1.5,
+            color: (tipo == TipoArista.escalera
+                    ? Colors.redAccent
+                    : Colors.cyanAccent)
+                .withValues(alpha: 0.7),
+          ),
+      ]);
+}
+
+/// Lecturas inyectadas a mano (teletransporte) sobre una fuente real o simulada.
+/// Tras teletransportar, la fuente de abajo se pausa: manda la posición elegida.
+class FuenteTeletransportable implements FuentePosicion {
+  FuenteTeletransportable(this.base);
+  final FuentePosicion base;
+  final _extra = StreamController<LecturaPosicion>.broadcast();
+  StreamController<LecturaPosicion>? _union;
+  final _subs = <StreamSubscription<LecturaPosicion>>[];
+
+  @override
+  Stream<LecturaPosicion> get lecturas {
+    final u = _union ??= StreamController<LecturaPosicion>.broadcast(
+      onListen: () {
+        _subs
+          ..add(base.lecturas.listen((l) => _union?.add(l)))
+          ..add(_extra.stream.listen((l) => _union?.add(l)));
+      },
+    );
+    return u.stream;
+  }
+
+  /// Coloca a la persona en [punto] con lectura precisa y pausa la fuente base.
+  Future<void> teletransportar(LatLng punto, {DateTime? momento}) async {
+    await base.pausar();
+    _extra.add(LecturaPosicion(
+      lat: punto.latitude,
+      lng: punto.longitude,
+      precisionM: 3,
+      momento: momento ?? DateTime.now(),
+      simulada: true,
+    ));
+  }
+
+  @override
+  Future<bool> iniciar() => base.iniciar();
+  @override
+  Future<void> pausar() => base.pausar();
+  @override
+  Future<void> reanudar() => base.reanudar();
+  @override
+  Future<void> detener() async {
+    for (final s in _subs) {
+      await s.cancel();
+    }
+    await base.detener();
+    await _extra.close();
+    await _union?.close();
+  }
+}
+
+/// Controles de la simulación: velocidad x1/x2/x4 y pausa.
+class ControlesSimulacion extends StatefulWidget {
+  const ControlesSimulacion({super.key, required this.fuente});
+  final FuenteSimulada fuente;
+
+  @override
+  State<ControlesSimulacion> createState() => _ControlesSimulacionState();
+}
+
+class _ControlesSimulacionState extends State<ControlesSimulacion> {
+  @override
+  Widget build(BuildContext context) {
+    final f = widget.fuente;
+    Widget boton(String t, VoidCallback onTap, {bool activo = false}) =>
+        Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: ChoiceChip(
+            label: Text(t),
+            selected: activo,
+            onSelected: (_) {
+              onTap();
+              setState(() {});
+            },
+          ),
+        );
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        for (final m in const [1.0, 2.0, 4.0])
+          boton('x${m.round()}', () => f.fijarMultiplicador(m),
+              activo: f.multiplicador == m),
+        boton(f.enPausa ? 'Seguir' : 'Pausa', () {
+          unawaited(f.enPausa ? f.reanudar() : f.pausar());
+        }),
+      ]),
+    );
+  }
 }

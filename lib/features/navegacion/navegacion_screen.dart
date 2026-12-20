@@ -8,6 +8,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../core/hapticos.dart';
 import '../../core/movimiento.dart';
+import '../../data/campus_geo.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../data/routing.dart';
@@ -49,6 +50,9 @@ class _NavegacionScreenState extends ConsumerState<NavegacionScreen> {
   void Function()? _quitarEscucha;
   EstadoNavegacion _estado = const EstadoNavegacion();
   bool _sinPermiso = false;
+  FuenteTeletransportable? _tele;
+  FuenteSimulada? _sim;
+  CampusGeo? _geo;
 
   @override
   void dispose() {
@@ -60,10 +64,16 @@ class _NavegacionScreenState extends ConsumerState<NavegacionScreen> {
   void _preparar(CampusData campus, MotorRutas motor, Lugar origen,
       Lugar destino, RutaCalculada ruta) {
     final pasos = motor.describir(ruta, origen: origen, destino: destino);
-    final FuentePosicion fuente = widget.simulada
+    _geo = motor.geo;
+    _sim = widget.simulada
         ? FuenteSimulada(ruta: ruta.puntos, multiplicador: 2)
-        : FuenteFiltrada(FuenteGps(),
+        : null;
+    final FuentePosicion base = _sim ??
+        FuenteFiltrada(FuenteGps(),
             FiltroPosicion(geo: motor.geo.geo, indice: motor.geo.indice));
+    final modoDev = ref.read(modoDesarrolladorProvider);
+    final FuentePosicion fuente =
+        modoDev ? (_tele = FuenteTeletransportable(base)) : base;
     final ctrl = NavegacionController(
       ruta: ruta,
       pasos: pasos,
@@ -218,6 +228,12 @@ class _NavegacionScreenState extends ConsumerState<NavegacionScreen> {
             data: campus,
             controller: _map,
             oscuro: oscuro,
+            onLongPress: ref.watch(modoDesarrolladorProvider) && _tele != null
+                ? (p) => unawaited(_tele!.teletransportar(p))
+                : null,
+            capasSobreRuta: ref.watch(modoDesarrolladorProvider) && _geo != null
+                ? [CapaGrafo(geo: _geo!)]
+                : const [],
             ruta: ctrl.ruta,
             avanceRuta: e.avanceM,
             lugarDestacadoId: destino.id,
@@ -259,6 +275,7 @@ class _NavegacionScreenState extends ConsumerState<NavegacionScreen> {
                   HudGps(lectura: e.ultima),
                   const SizedBox(height: 4),
                   const MedidorCuadros(),
+                  if (_sim != null) ControlesSimulacion(fuente: _sim!),
                 ],
               ),
             ),
