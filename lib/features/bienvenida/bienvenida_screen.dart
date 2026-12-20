@@ -216,6 +216,11 @@ class _BienvenidaScreenState extends ConsumerState<BienvenidaScreen> {
                                     ? 'Avisos activados'
                                     : 'Activar avisos'),
                               ),
+                              TextButton(
+                                onPressed: () =>
+                                    context.push('/ajustes/permisos'),
+                                child: const Text('Ver aviso de privacidad'),
+                              ),
                             ],
                           ],
                         ),

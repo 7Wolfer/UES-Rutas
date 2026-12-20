@@ -35,6 +35,21 @@ class NotificacionesService {
     _listo = true;
   }
 
+  /// Si las notificaciones están permitidas, sin abrir ningún diálogo.
+  /// `null` cuando no se puede saber (web u otras plataformas).
+  Future<bool?> permitidas() async {
+    if (kIsWeb) return null;
+    try {
+      final android = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      if (android != null) return await android.areNotificationsEnabled();
+      final ios = _plugin.resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin>();
+      if (ios != null) return (await ios.checkPermissions())?.isEnabled;
+    } catch (_) {}
+    return null;
+  }
+
   /// Pide permiso de notificaciones (iOS y Android 13+).
   Future<bool> pedirPermiso() async {
     if (kIsWeb) return false;

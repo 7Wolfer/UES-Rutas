@@ -14,6 +14,7 @@ import 'package:ues_rutas/data/models.dart';
 import 'package:ues_rutas/data/providers.dart';
 import 'package:ues_rutas/design_system/widgets.dart';
 import 'package:ues_rutas/features/ajustes/ajustes_screen.dart';
+import 'package:ues_rutas/features/ajustes/permisos_privacidad_screen.dart';
 import 'package:ues_rutas/features/ajustes/settings_controller.dart';
 import 'package:ues_rutas/features/credencializacion/credencializacion_screen.dart';
 import 'package:ues_rutas/features/docente/docente_screen.dart';
@@ -95,6 +96,7 @@ void main() {
       final modo = oscuro ? 'oscuro' : 'claro';
       final pantallas = <String, Widget Function()>{
         'Ajustes': () => const AjustesScreen(),
+        'Permisos y privacidad': () => const PermisosPrivacidadScreen(),
         'Credencialización': () => const CredencializacionScreen(),
         'Ficha de espacio': () => const EspacioScreen(id: 'lug_edificio_a'),
         'Docente': () => const DocenteScreen(id: 'doc_martinez'),

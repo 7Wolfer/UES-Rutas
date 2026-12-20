@@ -75,6 +75,18 @@ class AjustesScreen extends ConsumerWidget {
             subtitle: const Text('Respuesta táctil al elegir lugares y rutas.'),
           ),
           const SizedBox(height: 24),
+          const EncabezadoSeccion('Privacidad'),
+          const SizedBox(height: 4),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const IconoCuadro(Icons.shield_outlined),
+            title: const Text('Permisos y privacidad'),
+            subtitle: const Text('Estado de la ubicación y los avisos, y '
+                'aviso de privacidad'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/ajustes/permisos'),
+          ),
+          const SizedBox(height: 24),
           const EncabezadoSeccion('Cuenta'),
           const SizedBox(height: 8),
           TarjetaUes(

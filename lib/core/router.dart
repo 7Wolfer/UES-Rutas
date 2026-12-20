@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../design_system/catalogo_screen.dart';
 import '../design_system/widgets.dart';
 import '../features/ajustes/ajustes_screen.dart';
+import '../features/ajustes/permisos_privacidad_screen.dart';
 import '../features/auth/auth_screen.dart';
 import '../features/bienvenida/bienvenida_controller.dart';
 import '../features/bienvenida/bienvenida_screen.dart';
@@ -92,6 +93,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/ajustes',
         builder: (c, s) => const AjustesScreen(),
+        routes: [
+          GoRoute(
+            path: 'permisos',
+            builder: (c, s) => const PermisosPrivacidadScreen(),
+          ),
+        ],
       ),
       GoRoute(
         path: '/auth',
