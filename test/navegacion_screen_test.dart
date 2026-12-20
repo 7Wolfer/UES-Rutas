@@ -23,7 +23,7 @@ void main() {
     };
     addTearDown(() => FlutterError.onError = original);
 
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'bienvenida.vista': true});
     final prefs = await SharedPreferences.getInstance();
     final data = await tester.runAsync(const SeedCampusRepository().cargar);
     final teselas = await tester.runAsync(() async {

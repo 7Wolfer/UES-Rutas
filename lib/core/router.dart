@@ -6,6 +6,8 @@ import '../design_system/catalogo_screen.dart';
 import '../design_system/widgets.dart';
 import '../features/ajustes/ajustes_screen.dart';
 import '../features/auth/auth_screen.dart';
+import '../features/bienvenida/bienvenida_controller.dart';
+import '../features/bienvenida/bienvenida_screen.dart';
 import '../features/busqueda/busqueda_screen.dart';
 import '../features/credencializacion/credencializacion_screen.dart';
 import '../features/docente/docente_screen.dart';
@@ -25,6 +27,12 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: _raiz,
     initialLocation: '/',
+    // La bienvenida solo intercepta la raíz: los enlaces compartidos
+    // (/espacio/..., /ruta?...) nunca se bloquean.
+    redirect: (context, state) {
+      if (state.uri.path == '/' && !bienvenidaVista(ref)) return '/bienvenida';
+      return null;
+    },
     errorBuilder: (context, state) => Scaffold(
       appBar: AppBar(title: const Text('UES Rutas')),
       body: EstadoVacio(
@@ -72,6 +80,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ]),
         ],
+      ),
+      GoRoute(
+        path: '/bienvenida',
+        builder: (c, s) => const BienvenidaScreen(),
       ),
       GoRoute(
         path: '/credencializacion',

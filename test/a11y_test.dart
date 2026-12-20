@@ -33,7 +33,7 @@ void main() {
   setUpAll(() async {
     await initializeDateFormatting('es', null);
     data = await const SeedCampusRepository().cargar();
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'bienvenida.vista': true});
     prefs = await SharedPreferences.getInstance();
     final raw = await rootBundle.loadString('assets/tiles/manifest.json');
     teselas = (jsonDecode(raw) as List).cast<String>().toSet();

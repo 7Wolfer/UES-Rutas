@@ -18,7 +18,7 @@ void main() {
 
   setUpAll(() async {
     data = await const SeedCampusRepository().cargar();
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'bienvenida.vista': true});
     prefs = await SharedPreferences.getInstance();
   });
 

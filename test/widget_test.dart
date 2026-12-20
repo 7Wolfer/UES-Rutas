@@ -12,7 +12,7 @@ void main() {
   testWidgets('Credencialización muestra sus pestañas y el calendario UES',
       (tester) async {
     await initializeDateFormatting('es', null);
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'bienvenida.vista': true});
     final prefs = await SharedPreferences.getInstance();
 
     await tester.pumpWidget(

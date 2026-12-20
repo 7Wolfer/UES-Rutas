@@ -59,7 +59,7 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
 
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'bienvenida.vista': true});
     final prefs = await SharedPreferences.getInstance();
     final teselas = await tester.runAsync(() async {
       final raw = await rootBundle.loadString('assets/tiles/manifest.json');

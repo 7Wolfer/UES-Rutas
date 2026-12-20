@@ -108,7 +108,7 @@ void main() {
 
   group('filtro de categorías del mapa', () {
     test('oculta, persiste entre sesiones y "Todos" limpia', () async {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({'bienvenida.vista': true});
       final prefs = await SharedPreferences.getInstance();
       ProviderContainer contenedor() => ProviderContainer(
           overrides: [sharedPrefsProvider.overrideWithValue(prefs)]);
