@@ -10,6 +10,11 @@
 		<string>UES Rutas</string>
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>UES Rutas usa tu ubicación para mostrarte dónde estás dentro del campus y trazar rutas a pie.</string>
+		<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+		<dict>
+			<key>NavegacionCampus</key>
+			<string>Con tu ubicación precisa UES Rutas te guía paso a paso dentro del campus.</string>
+		</dict>
 		<key>LSApplicationQueriesSchemes</key>
 		<array>
 			<string>tel</string>

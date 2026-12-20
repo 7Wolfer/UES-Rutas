@@ -67,6 +67,25 @@ class AjustesScreen extends ConsumerWidget {
             title: const Text('Alto contraste'),
             subtitle: const Text('Aumenta el contraste de bordes y texto.'),
           ),
+          const SizedBox(height: 8),
+          Text('Ritmo al caminar',
+              style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 4),
+          Text(
+            'Cambia el tiempo estimado de las rutas. En automático se usa '
+            'ritmo lento en rutas accesibles y normal en las demás.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 8),
+          SegmentedButton<VelocidadPreferida>(
+            showSelectedIcon: false,
+            segments: [
+              for (final v in VelocidadPreferida.values)
+                ButtonSegment(value: v, label: Text(v.etiqueta)),
+            ],
+            selected: {s.velocidad},
+            onSelectionChanged: (v) => ctrl.setVelocidad(v.first),
+          ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             value: s.vibracion,

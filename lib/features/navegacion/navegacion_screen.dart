@@ -16,6 +16,7 @@ import '../../services/posicion/filtro_posicion.dart';
 import '../../services/posicion/fuente_gps.dart';
 import '../../services/posicion/fuente_simulada.dart';
 import '../../services/posicion/lectura_posicion.dart';
+import '../ajustes/settings_controller.dart';
 import '../mapa/capa_usuario.dart';
 import '../mapa/mapa_campus.dart';
 import '../ruta/texto_ruta.dart';
@@ -205,8 +206,8 @@ class _NavegacionScreenState extends ConsumerState<NavegacionScreen> {
         pasos.isEmpty ? null : pasos[e.indicePaso.clamp(0, pasos.length - 1)];
     final llegada = e.fase == FaseNavegacion.llegada;
     final p = e.puntoEnRuta;
-    final velocidad =
-        widget.accesible ? VelocidadMarcha.lenta : VelocidadMarcha.normal;
+    final velocidad = velocidadMarcha(ref.watch(settingsProvider),
+        accesible: widget.accesible);
     final restante = Duration(seconds: (e.restanteM / velocidad).round());
     final hora = TimeOfDay.fromDateTime(DateTime.now().add(restante));
 
@@ -232,18 +233,38 @@ class _NavegacionScreenState extends ConsumerState<NavegacionScreen> {
         SafeArea(
           child: Align(
             alignment: Alignment.topCenter,
-            child: _Banner(
-              icono: llegada ? Icons.flag : (paso?.icono ?? Icons.navigation),
-              texto: switch (e.fase) {
-                FaseNavegacion.preparando => _sinPermiso
-                    ? 'Activa la ubicación para navegar'
-                    : 'Preparando el recorrido…',
-                FaseNavegacion.recalculando => 'Recalculando la ruta…',
-                FaseNavegacion.llegada => 'Llegaste a ${destino.nombre}',
-                _ => paso?.texto ?? 'Sigue la ruta',
-              },
-              aviso: e.fase == FaseNavegacion.recalculando,
-              simulada: widget.simulada,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _Banner(
+                  icono:
+                      llegada ? Icons.flag : (paso?.icono ?? Icons.navigation),
+                  texto: switch (e.fase) {
+                    FaseNavegacion.preparando => _sinPermiso
+                        ? 'Activa la ubicación para navegar'
+                        : 'Preparando el recorrido…',
+                    FaseNavegacion.recalculando => 'Recalculando la ruta…',
+                    FaseNavegacion.llegada => 'Llegaste a ${destino.nombre}',
+                    _ => paso?.texto ?? 'Sigue la ruta',
+                  },
+                  aviso: e.fase == FaseNavegacion.recalculando,
+                  simulada: widget.simulada,
+                ),
+                if (!widget.simulada &&
+                    (ref.watch(ubicacionAproximadaProvider).valueOrNull ??
+                        false))
+                  ActionChip(
+                    avatar: const Icon(Icons.location_searching, size: 18),
+                    label: const Text('Ubicación aproximada'),
+                    tooltip: 'Toca para pedir la ubicación precisa',
+                    onPressed: () async {
+                      await ref
+                          .read(ubicacionServiceProvider)
+                          .pedirPrecisionCompleta();
+                      ref.invalidate(ubicacionAproximadaProvider);
+                    },
+                  ),
+              ],
             ),
           ),
         ),

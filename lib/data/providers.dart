@@ -110,6 +110,10 @@ double velocidadMarcha(Settings s, {required bool accesible}) =>
 final ubicacionServiceProvider =
     Provider<UbicacionService>((ref) => UbicacionService.instance);
 
+/// Si el sistema solo da ubicación aproximada (se consulta una vez por pantalla).
+final ubicacionAproximadaProvider = FutureProvider.autoDispose<bool>(
+    (ref) => ref.read(ubicacionServiceProvider).esAproximada());
+
 /// Última posición conocida del usuario (`null` hasta que se localiza una vez).
 class PosicionUsuarioNotifier extends Notifier<LatLng?> {
   @override

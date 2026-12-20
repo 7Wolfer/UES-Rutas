@@ -12,6 +12,7 @@ import '../../data/providers.dart';
 import '../../data/routing.dart';
 import '../../design_system/widgets.dart';
 import '../../services/ubicacion_service.dart';
+import '../ajustes/settings_controller.dart';
 import '../mapa/camara_animada.dart';
 import '../mapa/mapa_campus.dart';
 import 'selector_origen.dart';
@@ -255,7 +256,11 @@ class _RutaScreenState extends ConsumerState<RutaScreen>
           const SizedBox(width: 12),
           _Metrica(
             icono: Icons.schedule,
-            valor: ruta.duracionEstimada.inSeconds.toDouble(),
+            valor: ruta
+                .duracionPara(velocidadMarcha(ref.watch(settingsProvider),
+                    accesible: _accesible))
+                .inSeconds
+                .toDouble(),
             formatear: (v) => duracionLegible(Duration(seconds: v.round())),
             etiqueta: 'Caminando',
           ),

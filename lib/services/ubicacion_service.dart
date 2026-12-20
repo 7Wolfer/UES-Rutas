@@ -82,6 +82,34 @@ class UbicacionService {
     );
   }
 
+  /// `true` si el sistema solo entrega una ubicación aproximada (iOS 14+ y
+  /// Android 12+ permiten al usuario ocultar la ubicación precisa). No pide
+  /// permisos. En web y ante cualquier error devuelve `false`.
+  Future<bool> esAproximada() async {
+    if (kIsWeb) return false;
+    try {
+      return await Geolocator.getLocationAccuracy() ==
+          LocationAccuracyStatus.reduced;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// En iOS pide, por esta sola vez, la ubicación precisa (muestra el diálogo
+  /// del sistema con el texto `NavegacionCampus` de Info.plist). Devuelve
+  /// `true` si quedó con precisión completa. Solo debe llamarse a raíz de un
+  /// toque del usuario.
+  Future<bool> pedirPrecisionCompleta() async {
+    if (kIsWeb) return false;
+    try {
+      final r = await Geolocator.requestTemporaryFullAccuracy(
+          purposeKey: 'NavegacionCampus');
+      return r == LocationAccuracyStatus.precise;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Ajustes de la app (para reactivar un permiso bloqueado). No disponible en web.
   Future<bool> abrirAjustesApp() async {
     if (kIsWeb) return false;
