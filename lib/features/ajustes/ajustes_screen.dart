@@ -4,13 +4,31 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/config.dart';
 import '../../design_system/widgets.dart';
+import '../dev/modo_desarrollador.dart';
 import 'settings_controller.dart';
 
-class AjustesScreen extends ConsumerWidget {
+class AjustesScreen extends ConsumerStatefulWidget {
   const AjustesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AjustesScreen> createState() => _AjustesScreenState();
+}
+
+class _AjustesScreenState extends ConsumerState<AjustesScreen> {
+  final _toques = ContadorToques();
+
+  void _tocarVersion() {
+    if (ref.read(modoDesarrolladorProvider)) return;
+    if (_toques.registrar(DateTime.now())) {
+      ref.read(modoDesarrolladorProvider.notifier).definir(true);
+      ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Modo desarrollador activado')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dev = ref.watch(modoDesarrolladorProvider);
     final s = ref.watch(settingsProvider);
     final ctrl = ref.read(settingsProvider.notifier);
     final cs = Theme.of(context).colorScheme;
@@ -136,12 +154,24 @@ class AjustesScreen extends ConsumerWidget {
                 'Edificios, aulas y docentes son ejemplos para la demo. Se '
                 'reemplazan con el catálogo real y los planos de la UES.'),
           ),
-          const ListTile(
+          if (dev)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: const IconoCuadro(Icons.developer_mode),
+              title: const Text('Modo desarrollador'),
+              subtitle: const Text(
+                  'Muestra datos del GPS y medidor de cuadros al navegar'),
+              value: true,
+              onChanged: (v) =>
+                  ref.read(modoDesarrolladorProvider.notifier).definir(v),
+            ),
+          ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: IconoCuadro(Icons.info_outline),
-            title: Text('Versión'),
-            subtitle: Text(
+            leading: const IconoCuadro(Icons.info_outline),
+            title: const Text('Versión'),
+            subtitle: const Text(
                 '${AppConfig.nombreApp} ${AppConfig.version} · avance de prácticas'),
+            onTap: _tocarVersion,
           ),
         ],
       ),

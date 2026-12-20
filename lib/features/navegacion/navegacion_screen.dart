@@ -16,6 +16,7 @@ import '../../services/posicion/filtro_posicion.dart';
 import '../../services/posicion/fuente_gps.dart';
 import '../../services/posicion/fuente_simulada.dart';
 import '../../services/posicion/lectura_posicion.dart';
+import '../dev/modo_desarrollador.dart';
 import '../mapa/capa_usuario.dart';
 import '../mapa/mapa_campus.dart';
 import '../ruta/texto_ruta.dart';
@@ -247,6 +248,21 @@ class _NavegacionScreenState extends ConsumerState<NavegacionScreen> {
             ),
           ),
         ),
+        if (ref.watch(modoDesarrolladorProvider))
+          SafeArea(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  HudGps(lectura: e.ultima),
+                  const SizedBox(height: 4),
+                  const MedidorCuadros(),
+                ],
+              ),
+            ),
+          ),
         Align(
           alignment: Alignment.bottomCenter,
           child: Column(
