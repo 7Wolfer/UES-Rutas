@@ -142,8 +142,8 @@ class SeguidorRuta {
     final lleva = _desdeFuera == null
         ? Duration.zero
         : l.momento.difference(_desdeFuera!);
-    _desviado =
-        (_fuera >= 3 && lleva >= const Duration(seconds: 5)) || _muyFuera >= 2;
+    _desviado = (_fuera >= 3 && lleva >= const Duration(seconds: 5)) ||
+        _muyFuera >= 2;
 
     if (!_desviado && !_llego) _llego = _verificarLlegada(p, l);
 

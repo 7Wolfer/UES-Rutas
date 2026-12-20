@@ -85,11 +85,10 @@ void main() {
     });
 
     test('tolera una errata de una letra', () {
-      expect(
-          buscar(data, 'bibliotka').any((r) => r.titulo.contains('Biblioteca')),
+      expect(buscar(data, 'bibliotka').any((r) => r.titulo.contains('Biblioteca')),
           isTrue);
-      expect(
-          buscar(data, 'gimnazio').any((r) => r.titulo == 'Gimnasio'), isTrue);
+      expect(buscar(data, 'gimnazio').any((r) => r.titulo == 'Gimnasio'),
+          isTrue);
     });
 
     test('la coincidencia exacta va primero y lo absurdo no devuelve nada', () {
