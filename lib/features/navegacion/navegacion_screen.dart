@@ -12,6 +12,7 @@ import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../data/routing.dart';
 import '../../design_system/widgets.dart';
+import '../../services/posicion/filtro_posicion.dart';
 import '../../services/posicion/fuente_gps.dart';
 import '../../services/posicion/fuente_simulada.dart';
 import '../../services/posicion/lectura_posicion.dart';
@@ -60,7 +61,8 @@ class _NavegacionScreenState extends ConsumerState<NavegacionScreen> {
     final pasos = motor.describir(ruta, origen: origen, destino: destino);
     final FuentePosicion fuente = widget.simulada
         ? FuenteSimulada(ruta: ruta.puntos, multiplicador: 2)
-        : FuenteGps();
+        : FuenteFiltrada(FuenteGps(),
+            FiltroPosicion(geo: motor.geo.geo, indice: motor.geo.indice));
     final ctrl = NavegacionController(
       ruta: ruta,
       pasos: pasos,
@@ -304,8 +306,8 @@ class TarjetaLlegada extends StatelessWidget {
             tween: Tween(begin: 0, end: 1),
             duration: Movimiento.celebracion,
             curve: Movimiento.rebote,
-            builder: (c, t, child) => Transform.scale(
-                scale: t.clamp(0.0, 1.2), child: child),
+            builder: (c, t, child) =>
+                Transform.scale(scale: t.clamp(0.0, 1.2), child: child),
             child: sello,
           );
     return Semantics(
