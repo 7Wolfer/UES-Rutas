@@ -250,6 +250,65 @@ final categoriasOcultasProvider =
     NotifierProvider<CategoriasOcultasController, Set<CategoriaMapa>>(
         CategoriasOcultasController.new);
 
+// --- Favoritos y recientes ---
+
+/// Lugares guardados por el usuario: favoritos (estrella en la ficha) y los
+/// últimos consultados. Se persiste solo la lista de ids, igual que las
+/// categorías ocultas.
+class LugaresGuardados {
+  const LugaresGuardados(
+      {this.favoritos = const [], this.recientes = const []});
+
+  final List<String> favoritos;
+  final List<String> recientes;
+
+  bool esFavorito(String id) => favoritos.contains(id);
+}
+
+class LugaresGuardadosController extends Notifier<LugaresGuardados> {
+  static const _kFav = 'lugares.favoritos';
+  static const _kRec = 'lugares.recientes';
+
+  /// Cuántos lugares recientes se conservan.
+  static const maxRecientes = 6;
+
+  @override
+  LugaresGuardados build() {
+    final prefs = ref.read(sharedPrefsProvider);
+    return LugaresGuardados(
+      favoritos: prefs.getStringList(_kFav) ?? const [],
+      recientes: prefs.getStringList(_kRec) ?? const [],
+    );
+  }
+
+  Future<void> alternarFavorito(String id) async {
+    final favs = [...state.favoritos];
+    favs.contains(id) ? favs.remove(id) : favs.insert(0, id);
+    state = LugaresGuardados(favoritos: favs, recientes: state.recientes);
+    await ref.read(sharedPrefsProvider).setStringList(_kFav, favs);
+  }
+
+  /// Registra una consulta: el lugar pasa al principio y sin repetirse.
+  Future<void> registrarReciente(String id) async {
+    if (state.recientes.isNotEmpty && state.recientes.first == id) return;
+    final recs = [
+      id,
+      ...state.recientes.where((e) => e != id),
+    ].take(maxRecientes).toList();
+    state = LugaresGuardados(favoritos: state.favoritos, recientes: recs);
+    await ref.read(sharedPrefsProvider).setStringList(_kRec, recs);
+  }
+
+  Future<void> borrarRecientes() async {
+    state = LugaresGuardados(favoritos: state.favoritos);
+    await ref.read(sharedPrefsProvider).remove(_kRec);
+  }
+}
+
+final lugaresGuardadosProvider =
+    NotifierProvider<LugaresGuardadosController, LugaresGuardados>(
+        LugaresGuardadosController.new);
+
 // --- Avisos / notificaciones ---
 
 final avisosProvider = FutureProvider<List<Aviso>>((ref) => cargarAvisos());

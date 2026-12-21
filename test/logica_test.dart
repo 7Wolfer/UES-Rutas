@@ -41,7 +41,8 @@ void main() {
     }
   });
 
-  test('los docentes del catálogo de ejemplo están marcados como ficticios', () {
+  test('los docentes del catálogo de ejemplo están marcados como ficticios',
+      () {
     expect(data.docentes.every((d) => d.ficticio), isTrue);
   });
 
@@ -98,10 +99,11 @@ void main() {
     });
 
     test('tolera una errata de una letra', () {
-      expect(buscar(data, 'bibliotka').any((r) => r.titulo.contains('Biblioteca')),
+      expect(
+          buscar(data, 'bibliotka').any((r) => r.titulo.contains('Biblioteca')),
           isTrue);
-      expect(buscar(data, 'gimnazio').any((r) => r.titulo == 'Gimnasio'),
-          isTrue);
+      expect(
+          buscar(data, 'gimnazio').any((r) => r.titulo == 'Gimnasio'), isTrue);
     });
 
     test('la coincidencia exacta va primero y lo absurdo no devuelve nada', () {

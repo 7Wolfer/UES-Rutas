@@ -81,6 +81,7 @@ class HomeSheetState extends ConsumerState<HomeSheet> {
 
   void _elegir(Lugar l) {
     ref.read(lugarSeleccionadoProvider.notifier).state = l.id;
+    ref.read(lugaresGuardadosProvider.notifier).registrarReciente(l.id);
     widget.onLugarElegido(l);
     FocusScope.of(context).unfocus();
     medio();
@@ -211,6 +212,19 @@ class _FichaLugar extends ConsumerWidget {
                   ],
                 ),
               ),
+              Builder(builder: (context) {
+                final fav =
+                    ref.watch(lugaresGuardadosProvider).esFavorito(lugar.id);
+                return IconButton(
+                  icon: Icon(fav ? Icons.star : Icons.star_border,
+                      color: fav ? UesBrand.naranja : null),
+                  tooltip:
+                      fav ? 'Quitar de tus lugares' : 'Guardar en tus lugares',
+                  onPressed: () => ref
+                      .read(lugaresGuardadosProvider.notifier)
+                      .alternarFavorito(lugar.id),
+                );
+              }),
               Builder(
                 builder: (context) => IconButton(
                   icon: const Icon(Icons.ios_share),
@@ -332,10 +346,48 @@ class _Directorio extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
     final items = filtro == null ? todos : _soloCategoria(todos, filtro);
 
+    final guardados = ref.watch(lugaresGuardadosProvider);
+    final data = ref.watch(campusDataProvider).valueOrNull;
+    List<Lugar> resolver(List<String> ids) => [
+          for (final id in ids)
+            if (data?.lugar(id) case final l?) l,
+        ];
+    final favoritos =
+        filtro == null ? resolver(guardados.favoritos) : <Lugar>[];
+    final recientes = filtro == null
+        ? resolver(guardados.recientes
+            .where((id) => !guardados.favoritos.contains(id))
+            .toList())
+        : <Lugar>[];
+
+    Widget titulo(String t, IconData ic) => Padding(
+          padding: const EdgeInsets.only(top: 8, bottom: 6),
+          child: Row(
+            children: [
+              Icon(ic, size: 18, color: cs.primary),
+              const SizedBox(width: 8),
+              Text(t.toUpperCase(),
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        letterSpacing: 1,
+                        fontWeight: FontWeight.w700,
+                        color: cs.onSurfaceVariant,
+                      )),
+            ],
+          ),
+        );
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       child: Column(
         children: [
+          if (favoritos.isNotEmpty) ...[
+            titulo('Tus lugares', Icons.star),
+            for (final l in favoritos) _filaLugar(l),
+          ],
+          if (recientes.isNotEmpty) ...[
+            titulo('Recientes', Icons.history),
+            for (final l in recientes) _filaLugar(l),
+          ],
           for (final (i, it) in items.indexed)
             if (it is CategoriaMapa)
               Padding(

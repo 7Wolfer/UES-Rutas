@@ -63,8 +63,8 @@ void main() {
     final s = _seguidor();
     s.procesar(_lec(20, 0, 0, prec: 25));
     for (var i = 1; i <= 4; i++) {
-      expect(s.procesar(_lec(20 + i * 5, 30, i * 3, prec: 25)).desviado,
-          isFalse);
+      expect(
+          s.procesar(_lec(20 + i * 5, 30, i * 3, prec: 25)).desviado, isFalse);
     }
   });
 
