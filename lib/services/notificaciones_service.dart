@@ -10,6 +10,10 @@ class NotificacionesService {
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _listo = false;
 
+  /// Se llama con la ruta guardada en la notificación cuando la persona la toca
+  /// con la app abierta o en segundo plano.
+  void Function(String ruta)? alTocar;
+
   static const _canal = AndroidNotificationChannel(
     'avisos_ues',
     'Avisos UES',
@@ -20,19 +24,38 @@ class NotificacionesService {
   Future<void> init() async {
     if (_listo || kIsWeb) return;
     const settings = InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      android: AndroidInitializationSettings('ic_stat_ues'),
       iOS: DarwinInitializationSettings(
         requestAlertPermission: false,
         requestBadgePermission: false,
         requestSoundPermission: false,
       ),
     );
-    await _plugin.initialize(settings);
+    await _plugin.initialize(
+      settings,
+      onDidReceiveNotificationResponse: (r) {
+        final ruta = r.payload;
+        if (ruta != null && ruta.isNotEmpty) alTocar?.call(ruta);
+      },
+    );
     await _plugin
         .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin>()
         ?.createNotificationChannel(_canal);
     _listo = true;
+  }
+
+  /// Ruta de la notificación que abrió la app desde cero (si la hubo).
+  Future<String?> rutaDeLanzamiento() async {
+    if (kIsWeb) return null;
+    try {
+      await init();
+      final d = await _plugin.getNotificationAppLaunchDetails();
+      if (d?.didNotificationLaunchApp ?? false) {
+        return d?.notificationResponse?.payload;
+      }
+    } catch (_) {}
+    return null;
   }
 
   /// Si las notificaciones están permitidas, sin abrir ningún diálogo.

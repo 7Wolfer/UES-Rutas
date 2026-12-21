@@ -58,3 +58,26 @@ Future<List<Aviso>> cargarAvisos() async {
     ..sort((a, b) => b.fecha.compareTo(a.fecha));
   return lista;
 }
+
+/// Clave en SharedPreferences con los avisos que ya se notificaron.
+const clavePrefsAvisados = 'avisos.notificados';
+
+/// Avisos sin leer, de categorías activadas y que aún no se han notificado.
+List<Aviso> avisosPorNotificar({
+  required List<Aviso> avisos,
+  required Set<String> leidos,
+  required Set<String> yaAvisados,
+  required bool importantes,
+  required bool rutas,
+  required bool eventos,
+}) {
+  return avisos.where((a) {
+    if (leidos.contains(a.id) || yaAvisados.contains(a.id)) return false;
+    return switch (a.categoria) {
+      CategoriaAviso.importante => importantes,
+      CategoriaAviso.ruta => rutas,
+      CategoriaAviso.evento => eventos,
+      CategoriaAviso.general => true,
+    };
+  }).toList();
+}

@@ -70,26 +70,42 @@ class _UesRutasAppState extends ConsumerState<UesRutasApp> {
   void initState() {
     super.initState();
     // Aviso local si hay algo nuevo sin leer al abrir la app.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _avisarNovedades());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _conectarToques();
+      _avisarNovedades();
+    });
+  }
+
+  /// Tocar una notificación abre la ruta que lleva (p. ej. /notificaciones).
+  Future<void> _conectarToques() async {
+    final servicio = NotificacionesService.instance;
+    servicio.alTocar = (ruta) => ref.read(routerProvider).go(ruta);
+    final inicial = await servicio.rutaDeLanzamiento();
+    if (inicial != null && mounted) ref.read(routerProvider).go(inicial);
   }
 
   Future<void> _avisarNovedades() async {
     final s = ref.read(settingsProvider);
     if (!s.notificaciones || kIsWeb) return;
+    // Nunca se abre un diálogo de permiso aquí: solo se avisa si ya está permitido.
+    if (await NotificacionesService.instance.permitidas() != true) return;
     final avisos = await ref.read(avisosProvider.future);
     final leidos = ref.read(avisosLeidosProvider);
-    final nuevos = avisos.where((a) {
-      if (leidos.contains(a.id)) return false;
-      return switch (a.categoria) {
-        CategoriaAviso.importante => s.avisarImportantes,
-        CategoriaAviso.ruta => s.avisarRutas,
-        CategoriaAviso.evento => s.avisarEventos,
-        CategoriaAviso.general => true,
-      };
-    }).toList();
+    final prefs = ref.read(sharedPrefsProvider);
+    final yaAvisados =
+        (prefs.getStringList(clavePrefsAvisados) ?? const []).toSet();
+    final nuevos = avisosPorNotificar(
+      avisos: avisos,
+      leidos: leidos,
+      yaAvisados: yaAvisados,
+      importantes: s.avisarImportantes,
+      rutas: s.avisarRutas,
+      eventos: s.avisarEventos,
+    );
     if (nuevos.isEmpty) return;
-    final permitido = await NotificacionesService.instance.pedirPermiso();
-    if (!permitido) return;
+    // Se anotan antes de mostrar: un aviso se notifica una sola vez.
+    await prefs.setStringList(clavePrefsAvisados,
+        {...yaAvisados, ...nuevos.map((a) => a.id)}.toList());
     final a = nuevos.first;
     await NotificacionesService.instance.mostrar(
       id: a.id.hashCode,
