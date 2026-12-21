@@ -41,6 +41,19 @@ void main() {
     }
   });
 
+  test('los docentes del catálogo de ejemplo están marcados como ficticios', () {
+    expect(data.docentes.every((d) => d.ficticio), isTrue);
+  });
+
+  test('un docente sin la marca "ficticio" se considera real', () {
+    final d = Docente.fromJson({
+      'id': 'x',
+      'nombre': 'Prof. Real',
+      'asignaciones': <dynamic>[],
+    });
+    expect(d.ficticio, isFalse);
+  });
+
   test('las asignaciones apuntan a lugares reales', () {
     for (final d in data.docentes) {
       for (final asg in d.asignaciones) {

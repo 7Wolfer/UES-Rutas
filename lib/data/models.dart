@@ -167,6 +167,7 @@ class Docente {
     required this.asignaciones,
     this.oficinaLugarId,
     this.fotoUrl,
+    this.ficticio = false,
   });
 
   final String id;
@@ -176,6 +177,10 @@ class Docente {
   final String? oficinaLugarId;
   final List<Asignacion> asignaciones;
   final String? fotoUrl;
+
+  /// Docente de ejemplo (datos de prueba): su correo podría existir de verdad,
+  /// así que no se ofrece enviarle mensajes.
+  final bool ficticio;
 
   static const _titulos = {
     'dr',
@@ -209,6 +214,7 @@ class Docente {
         correo: (j['correo'] ?? '') as String,
         oficinaLugarId: j['oficinaLugarId'] as String?,
         fotoUrl: j['fotoUrl'] as String?,
+        ficticio: (j['ficticio'] ?? false) as bool,
         asignaciones: ((j['asignaciones'] ?? []) as List)
             .map((e) => Asignacion.fromJson(e as Map<String, dynamic>))
             .toList(),

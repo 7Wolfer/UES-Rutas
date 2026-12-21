@@ -1,6 +1,7 @@
 [
   {
     "id": "doc_martinez",
+    "ficticio": true,
     "nombre": "Dra. Laura Martínez Rivera",
     "departamento": "Ingeniería de Software",
     "correo": "laura.martinez@ues.mx",
@@ -14,6 +15,7 @@
   },
   {
     "id": "doc_soto",
+    "ficticio": true,
     "nombre": "Mtro. Jorge Soto Payán",
     "departamento": "Ingeniería de Software",
     "correo": "jorge.soto@ues.mx",
@@ -26,6 +28,7 @@
   },
   {
     "id": "doc_bracamonte",
+    "ficticio": true,
     "nombre": "Dra. Ana Bracamonte López",
     "departamento": "Ciencias Básicas · Matemáticas",
     "correo": "ana.bracamonte@ues.mx",
@@ -38,6 +41,7 @@
   },
   {
     "id": "doc_valencia",
+    "ficticio": true,
     "nombre": "Mtro. Ricardo Valencia Ung",
     "departamento": "Redes y Sistemas",
     "correo": "ricardo.valencia@ues.mx",
@@ -50,6 +54,7 @@
   },
   {
     "id": "doc_gamez",
+    "ficticio": true,
     "nombre": "Lic. Patricia Gámez Ruiz",
     "departamento": "Ciencias Económico-Administrativas",
     "correo": "patricia.gamez@ues.mx",
@@ -61,6 +66,7 @@
   },
   {
     "id": "doc_ibarra",
+    "ficticio": true,
     "nombre": "Dr. Miguel Ibarra Fong",
     "departamento": "Ciencias de la Salud",
     "correo": "miguel.ibarra@ues.mx",
