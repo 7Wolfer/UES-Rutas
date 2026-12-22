@@ -3,7 +3,7 @@
     "short_name": "UES Rutas",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#FDFCFB",
+    "background_color": "#FFFFFF",
     "theme_color": "#8E1537",
     "description": "UES Rutas — orientación y navegación para el campus de la Universidad Estatal de Sonora.",
     "orientation": "portrait-primary",
