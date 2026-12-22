@@ -9,6 +9,7 @@ import '../../core/brand.dart';
 import '../../core/compartir.dart';
 import '../../core/movimiento.dart';
 import '../../data/busqueda.dart';
+import '../../data/eventos.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../design_system/widgets.dart';
@@ -376,10 +377,26 @@ class _Directorio extends ConsumerWidget {
           ),
         );
 
+    final ahora = ref.watch(ahoraProvider);
+    final proximos = filtro == null
+        ? eventosVigentes(
+                ref.watch(eventosProvider).valueOrNull ?? const [], ahora)
+            .take(3)
+            .toList()
+        : <Evento>[];
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       child: Column(
         children: [
+          if (proximos.isNotEmpty) ...[
+            titulo(
+                proximos.any((e) => e.esDe(ahora))
+                    ? 'Hoy en el campus'
+                    : 'Próximos eventos',
+                Icons.event),
+            for (final e in proximos) _filaEvento(context, e, data),
+          ],
           if (favoritos.isNotEmpty) ...[
             titulo('Tus lugares', Icons.star),
             for (final l in favoritos) _filaLugar(l),
@@ -430,6 +447,19 @@ class _Directorio extends ConsumerWidget {
     if (i < 0) return const [];
     final fin = items.indexWhere((e) => e is CategoriaMapa, i + 1);
     return items.sublist(i, fin < 0 ? items.length : fin);
+  }
+
+  Widget _filaEvento(BuildContext context, Evento e, CampusData? data) {
+    final lugar = data?.lugar(e.lugarId);
+    return ListTile(
+      dense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+      leading: const Icon(Icons.event, size: 20, color: UesBrand.vino),
+      title: Text(e.titulo),
+      subtitle: Text(
+          [fechaEventoLegible(e), if (lugar != null) lugar.nombre].join(' · ')),
+      onTap: () => context.push('/evento/${e.id}'),
+    );
   }
 
   Widget _filaLugar(Lugar l) {

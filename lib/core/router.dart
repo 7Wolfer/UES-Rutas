@@ -13,6 +13,7 @@ import '../features/busqueda/busqueda_screen.dart';
 import '../features/credencializacion/credencializacion_screen.dart';
 import '../features/docente/docente_screen.dart';
 import '../features/espacio/espacio_screen.dart';
+import '../features/evento/evento_screen.dart';
 import '../features/explorar/explorar_screen.dart';
 import '../features/home/mapa_home_screen.dart';
 import '../features/navegacion/navegacion_screen.dart';
@@ -116,6 +117,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/docente/:id',
         builder: (c, s) => DocenteScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/evento/:id',
+        builder: (c, s) => EventoScreen(id: s.pathParameters['id']!),
       ),
       GoRoute(
         path: '/ruta',

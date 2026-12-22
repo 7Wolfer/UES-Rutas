@@ -1,0 +1,38 @@
+[
+  {
+    "id": "evt_bienvenida_semestre",
+    "titulo": "Bienvenida al semestre Enero–Junio 2027",
+    "descripcion": "Acto de bienvenida para estudiantes de nuevo ingreso y reingreso, con mensaje de la rectoría y recorrido por el campus.",
+    "inicio": "2027-01-18T09:00:00",
+    "fin": "2027-01-18T11:00:00",
+    "lugarId": "lug_domo_ues",
+    "ficticio": true
+  },
+  {
+    "id": "evt_feria_servicios",
+    "titulo": "Feria de servicios estudiantiles",
+    "descripcion": "Módulos de becas, biblioteca, tutorías, deportes y bienestar estudiantil en un solo lugar.",
+    "inicio": "2027-01-19T10:00:00",
+    "fin": "2027-01-19T14:00:00",
+    "lugarId": "lug_explanada_estudiantil",
+    "ficticio": true
+  },
+  {
+    "id": "evt_taller_biblioteca",
+    "titulo": "Taller: cómo usar la biblioteca digital",
+    "descripcion": "Aprende a buscar libros y artículos desde tu teléfono o computadora. Cupo limitado.",
+    "inicio": "2027-01-20T12:00:00",
+    "fin": "2027-01-20T13:30:00",
+    "lugarId": "lug_aula_magna_biblioteca",
+    "ficticio": true
+  },
+  {
+    "id": "evt_torneo_futbol",
+    "titulo": "Torneo relámpago de fútbol",
+    "descripcion": "Inscripción por equipos de seis. Ven a animar a tu carrera.",
+    "inicio": "2027-01-22T16:00:00",
+    "fin": "2027-01-22T19:00:00",
+    "lugarId": "lug_campo_deportivo",
+    "ficticio": true
+  }
+]

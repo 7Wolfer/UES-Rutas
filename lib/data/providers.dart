@@ -10,6 +10,7 @@ import 'busqueda.dart';
 import 'calendario.dart';
 import 'campus_geo.dart';
 import 'campus_repository.dart';
+import 'eventos.dart';
 import 'models.dart';
 import 'routing.dart';
 
@@ -312,6 +313,12 @@ final lugaresGuardadosProvider =
 // --- Avisos / notificaciones ---
 
 final avisosProvider = FutureProvider<List<Aviso>>((ref) => cargarAvisos());
+
+/// Eventos del campus (semilla de ejemplo hasta tener backend).
+final eventosProvider = FutureProvider<List<Evento>>((ref) => cargarEventos());
+
+/// Reloj sobrescribible en pruebas.
+final ahoraProvider = Provider<DateTime>((ref) => DateTime.now());
 
 /// Ids de avisos leídos (persistido).
 class AvisosLeidosController extends Notifier<Set<String>> {
