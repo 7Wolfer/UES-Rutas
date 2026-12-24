@@ -16,11 +16,16 @@ import 'package:ues_rutas/design_system/widgets.dart';
 import 'package:ues_rutas/features/ajustes/ajustes_screen.dart';
 import 'package:ues_rutas/features/ajustes/permisos_privacidad_screen.dart';
 import 'package:ues_rutas/features/ajustes/settings_controller.dart';
+import 'package:ues_rutas/features/auth/auth_screen.dart';
+import 'package:ues_rutas/features/bienvenida/bienvenida_screen.dart';
+import 'package:ues_rutas/features/busqueda/busqueda_screen.dart';
 import 'package:ues_rutas/features/credencializacion/credencializacion_screen.dart';
 import 'package:ues_rutas/features/docente/docente_screen.dart';
 import 'package:ues_rutas/features/espacio/espacio_screen.dart';
+import 'package:ues_rutas/features/evento/evento_screen.dart';
 import 'package:ues_rutas/features/explorar/explorar_screen.dart';
 import 'package:ues_rutas/features/home/filtro_categorias_sheet.dart';
+import 'package:ues_rutas/features/notificaciones/notificaciones_ajustes_screen.dart';
 import 'package:ues_rutas/features/notificaciones/notificaciones_screen.dart';
 import 'package:ues_rutas/features/perfil/perfil_screen.dart';
 
@@ -41,7 +46,7 @@ void main() {
   });
 
   Future<void> bombear(WidgetTester tester, Widget pantalla,
-      {bool oscuro = false}) async {
+      {bool oscuro = false, double escalaTexto = 1.0}) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -58,6 +63,11 @@ void main() {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(escalaTexto)),
+            child: child!,
+          ),
           home: pantalla,
         ),
       ),
@@ -115,6 +125,57 @@ void main() {
         });
       });
     }
+
+    // Pantallas que faltaban en la auditoría: se revisan en claro y oscuro.
+    for (final oscuro in [false, true]) {
+      final modo = oscuro ? 'oscuro' : 'claro';
+      final pantallas = <String, Widget Function()>{
+        'Bienvenida': () => const BienvenidaScreen(),
+        'Búsqueda': () => const BusquedaScreen(consultaInicial: 'baño'),
+        'Evento': () => const EventoScreen(id: 'evt_bienvenida_semestre'),
+        'Iniciar sesión': () => const AuthScreen(),
+        'Ajustes de notificaciones': () => const NotificacionesAjustesScreen(),
+      };
+      pantallas.forEach((nombre, crear) {
+        testWidgets('$nombre ($modo): toques, etiquetas y contraste',
+            (tester) async {
+          final handle = tester.ensureSemantics();
+          await bombear(tester, crear(), oscuro: oscuro);
+          await tester.pump(const Duration(milliseconds: 600));
+
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          handle.dispose();
+        });
+      });
+    }
+
+    // Texto al 200 %: ninguna pantalla debe desbordarse ni lanzar errores.
+    final pantallas200 = <String, Widget Function()>{
+      'Explorar': () => const ExplorarScreen(),
+      'Perfil': () => const PerfilScreen(),
+      'Ajustes': () => const AjustesScreen(),
+      'Permisos y privacidad': () => const PermisosPrivacidadScreen(),
+      'Credencialización': () => const CredencializacionScreen(),
+      'Ficha de espacio': () => const EspacioScreen(id: 'lug_edificio_a'),
+      'Docente': () => const DocenteScreen(id: 'doc_martinez'),
+      'Notificaciones': () => const NotificacionesScreen(),
+      'Bienvenida': () => const BienvenidaScreen(),
+      'Búsqueda': () => const BusquedaScreen(consultaInicial: 'baño'),
+      'Evento': () => const EventoScreen(id: 'evt_bienvenida_semestre'),
+      'Iniciar sesión': () => const AuthScreen(),
+    };
+    pantallas200.forEach((nombre, crear) {
+      testWidgets('$nombre con texto al 200 %: sin desbordes', (tester) async {
+        tester.view.physicalSize = const Size(1080, 2160);
+        tester.view.devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+        await bombear(tester, crear(), escalaTexto: 2.0);
+        await tester.pump(const Duration(milliseconds: 600));
+        expect(tester.takeException(), isNull);
+      });
+    });
 
     testWidgets(
         'Ajustes y Credencialización abiertas por enlace directo '

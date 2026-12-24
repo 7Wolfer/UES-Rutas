@@ -136,10 +136,13 @@ class _AvisoCard extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(fecha,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: cs.onSurfaceVariant,
-                      )),
+              Flexible(
+                child: Text(fecha,
+                    textAlign: TextAlign.end,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        )),
+              ),
               if (!leido) ...[
                 const SizedBox(width: 8),
                 const CircleAvatar(

@@ -112,9 +112,12 @@ class _ExplorarScreenState extends ConsumerState<ExplorarScreen> {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               sliver: SliverGrid.builder(
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: 220,
-                  mainAxisExtent: 72,
+                  // Crece con el tamaño del texto para que no se corte.
+                  mainAxisExtent: 72 +
+                      100 *
+                          (MediaQuery.textScalerOf(context).scale(14) / 14 - 1),
                   crossAxisSpacing: 10,
                   mainAxisSpacing: 10,
                 ),

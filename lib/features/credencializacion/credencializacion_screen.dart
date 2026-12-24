@@ -66,7 +66,7 @@ class _TabCredencial extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 380),
                 child: AspectRatio(
-                  aspectRatio: 1.6,
+                  aspectRatio: 1.45,
                   child: Stack(
                     children: [
                       Container(
@@ -84,7 +84,7 @@ class _TabCredencial extends StatelessWidget {
                                 offset: Offset(0, 6)),
                           ],
                         ),
-                        padding: const EdgeInsets.all(18),
+                        padding: const EdgeInsets.all(16),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -286,6 +286,10 @@ class _TabCalendarioState extends ConsumerState<_TabCalendario> {
                   focusedDay: _focused,
                   currentDay: _hoy,
                   availableGestures: AvailableGestures.horizontalSwipe,
+                  rowHeight:
+                      52 * MediaQuery.textScalerOf(context).scale(14) / 14,
+                  daysOfWeekHeight:
+                      16 * MediaQuery.textScalerOf(context).scale(14) / 14,
                   headerStyle: const HeaderStyle(
                     formatButtonVisible: false,
                     titleCentered: true,

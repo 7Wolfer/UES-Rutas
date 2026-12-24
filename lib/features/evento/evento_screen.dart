@@ -172,17 +172,20 @@ class _Fila extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          children: [
-            Icon(icono, size: 20, color: cs.primary),
-            const SizedBox(width: 12),
-            Expanded(
-                child:
-                    Text(texto, style: Theme.of(context).textTheme.bodyLarge)),
-            if (onTap != null) const Icon(Icons.chevron_right),
-          ],
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: onTap == null ? 0 : 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            children: [
+              Icon(icono, size: 20, color: cs.primary),
+              const SizedBox(width: 12),
+              Expanded(
+                  child: Text(texto,
+                      style: Theme.of(context).textTheme.bodyLarge)),
+              if (onTap != null) const Icon(Icons.chevron_right),
+            ],
+          ),
         ),
       ),
     );

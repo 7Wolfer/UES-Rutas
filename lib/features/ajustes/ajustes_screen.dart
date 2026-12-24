@@ -28,25 +28,48 @@ class AjustesScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           Text('Tema', style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
-          SegmentedButton<ThemeMode>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(
-                  value: ThemeMode.system,
-                  label: Text('Sistema'),
-                  tooltip: 'Según el sistema'),
-              ButtonSegment(value: ThemeMode.light, label: Text('Claro')),
-              ButtonSegment(value: ThemeMode.dark, label: Text('Oscuro')),
-            ],
-            selected: {s.themeMode},
-            onSelectionChanged: (v) => ctrl.setThemeMode(v.first),
-          ),
+          if (MediaQuery.textScalerOf(context).scale(1) > 1.3)
+            // Con texto muy grande el selector segmentado no cabe: fichas.
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (modo, etiqueta) in const [
+                  (ThemeMode.system, 'Sistema'),
+                  (ThemeMode.light, 'Claro'),
+                  (ThemeMode.dark, 'Oscuro'),
+                ])
+                  ChoiceChip(
+                    label: Text(etiqueta),
+                    selected: s.themeMode == modo,
+                    onSelected: (_) => ctrl.setThemeMode(modo),
+                  ),
+              ],
+            )
+          else
+            SegmentedButton<ThemeMode>(
+              showSelectedIcon: false,
+              style: const ButtonStyle(
+                  padding: WidgetStatePropertyAll(
+                      EdgeInsets.symmetric(horizontal: 6))),
+              segments: const [
+                ButtonSegment(
+                    value: ThemeMode.system,
+                    label: Text('Sistema'),
+                    tooltip: 'Según el sistema'),
+                ButtonSegment(value: ThemeMode.light, label: Text('Claro')),
+                ButtonSegment(value: ThemeMode.dark, label: Text('Oscuro')),
+              ],
+              selected: {s.themeMode},
+              onSelectionChanged: (v) => ctrl.setThemeMode(v.first),
+            ),
           const SizedBox(height: 20),
           Row(
             children: [
-              Text('Tamaño del texto',
-                  style: Theme.of(context).textTheme.titleSmall),
-              const Spacer(),
+              Expanded(
+                child: Text('Tamaño del texto',
+                    style: Theme.of(context).textTheme.titleSmall),
+              ),
               Text('${(s.textScale * 100).round()}%',
                   style: Theme.of(context).textTheme.labelLarge),
             ],
