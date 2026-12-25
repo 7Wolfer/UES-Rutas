@@ -16,6 +16,7 @@ import '../features/espacio/espacio_screen.dart';
 import '../features/evento/evento_screen.dart';
 import '../features/explorar/explorar_screen.dart';
 import '../features/home/mapa_home_screen.dart';
+import '../features/horario/horario_screen.dart';
 import '../features/navegacion/navegacion_screen.dart';
 import '../features/notificaciones/notificaciones_ajustes_screen.dart';
 import '../features/notificaciones/notificaciones_screen.dart';
@@ -86,6 +87,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/bienvenida',
         builder: (c, s) => const BienvenidaScreen(),
+      ),
+      GoRoute(
+        path: '/horario',
+        builder: (c, s) => const HorarioScreen(),
       ),
       GoRoute(
         path: '/credencializacion',

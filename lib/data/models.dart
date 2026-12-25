@@ -155,6 +155,33 @@ class Asignacion {
         horaFin: j['horaFin'] as int,
         minFin: (j['minFin'] ?? 0) as int,
       );
+
+  Map<String, dynamic> toJson() => {
+        'materia': materia,
+        'grupo': grupo,
+        'lugarId': lugarId,
+        'dia': dia,
+        'horaInicio': horaInicio,
+        'minInicio': minInicio,
+        'horaFin': horaFin,
+        'minFin': minFin,
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is Asignacion &&
+      other.materia == materia &&
+      other.grupo == grupo &&
+      other.lugarId == lugarId &&
+      other.dia == dia &&
+      other.horaInicio == horaInicio &&
+      other.minInicio == minInicio &&
+      other.horaFin == horaFin &&
+      other.minFin == minFin;
+
+  @override
+  int get hashCode => Object.hash(materia, grupo, lugarId, dia, horaInicio,
+      minInicio, horaFin, minFin);
 }
 
 @immutable

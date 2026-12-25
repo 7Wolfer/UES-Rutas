@@ -19,6 +19,12 @@ class PerfilScreen extends StatelessWidget {
       const _TarjetaSesion(),
       const _Seccion(titulo: 'Universidad', items: [
         _Opcion(
+          icono: Icons.calendar_view_week_outlined,
+          titulo: 'Mi horario',
+          subtitulo: 'Tus clases, la próxima y cómo llegar',
+          ruta: '/horario',
+        ),
+        _Opcion(
           icono: Icons.badge_outlined,
           titulo: 'Credencialización',
           subtitulo: 'Credencial digital, calendario y requisitos',
