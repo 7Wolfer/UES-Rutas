@@ -317,8 +317,10 @@ final avisosProvider = FutureProvider<List<Aviso>>((ref) => cargarAvisos());
 /// Eventos del campus (semilla de ejemplo hasta tener backend).
 final eventosProvider = FutureProvider<List<Evento>>((ref) => cargarEventos());
 
-/// Reloj sobrescribible en pruebas.
-final ahoraProvider = Provider<DateTime>((ref) => DateTime.now());
+/// Fuente de la hora actual. No se memoriza el valor (solo la función) para
+/// que quien la use vea el día correcto aunque la app lleve horas abierta;
+/// las pruebas la sustituyen por un reloj falso.
+final ahoraProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
 /// Ids de avisos leídos (persistido).
 class AvisosLeidosController extends Notifier<Set<String>> {

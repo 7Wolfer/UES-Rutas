@@ -377,7 +377,7 @@ class _Directorio extends ConsumerWidget {
           ),
         );
 
-    final ahora = ref.watch(ahoraProvider);
+    final ahora = ref.watch(ahoraProvider)();
     final proximos = filtro == null
         ? eventosVigentes(
                 ref.watch(eventosProvider).valueOrNull ?? const [], ahora)
