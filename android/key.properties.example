@@ -1,0 +1,6 @@
+# Copia este archivo como android/key.properties (NO se sube al repositorio) y llena los datos.
+# storeFile es relativo a la carpeta android/ (o una ruta absoluta).
+storeFile=../../llaves/ues-rutas-upload.jks
+storePassword=
+keyAlias=upload
+keyPassword=
