@@ -13,8 +13,9 @@ Este archivo lo lee cada agente al iniciar su turno. El trabajo se organiza en e
 | Novedades | `collection://435b531f-3e8c-8182-87e4-000bdc565a1a` | Cambios visibles, en lenguaje sencillo. |
 | Decisiones | `collection://435b531f-3e8c-8133-ac83-000b1e4a7f60` | Decisiones técnicas o de producto. |
 
-Página principal: `435b531f3e8c81b8b690d1fab8ce530c` (su callout "Estado actual" se actualiza
-al final de cada turno: fase en curso, pruebas y último turno).
+Página principal: `435b531f3e8c81b8b690d1fab8ce530c`. Tiene el cuadro verde "Estado actual",
+el Historial de cambios, la base Métricas del proyecto (`collection://443b531f-3e8c-8181-ade3-000b12203ca9`)
+y un panel de gráficas.
 
 ## Un turno, paso a paso
 
@@ -41,8 +42,17 @@ al final de cada turno: fase en curso, pruebas y último turno).
    - Necesito de Dilan: si algo bloquea la tarea; enlazarla en *Necesita de Dilan* y poner la
      tarea en "Bloqueada". Explicar paso a paso qué debe hacer Dilan.
    - Decisiones: si se eligió entre alternativas relevantes.
-   - Actualizar el callout "Estado actual" de la página principal.
+   - Estado actual: editar **solo** el cuadro verde con `update_content` (buscar y reemplazar
+     su texto). **Nunca** usar `replace_content` en la página principal: borra columnas, guías y
+     gráficas y manda las bases a la papelera (pasó el 14 dic 2026). El cuadro tiene 4 líneas fijas
+     (Avance, Pruebas, Web, Último turno) y se **reemplazan**; no se agrega historial.
+   - Si la tarea quedó "Hecha": agregar una línea con fecha al final de la semana actual en
+     "Historial de cambios" (`insert_content`) y una fila en Métricas del proyecto con Fecha,
+     Pruebas en verde y Tareas hechas (total acumulado).
 6. Si no hay tareas disponibles: fila en la Bitácora con Resultado "⏭️ Sin tareas" y terminar.
+   No repetir tareas "En revisión" ni crear otra rama para una tarea que ya tiene rama.
+7. Si una base de Notion no responde o está en la papelera: no rehacer trabajo; anotarlo en
+   "Necesito de Dilan" una sola vez y terminar el turno.
 
 ## Reglas que nunca se rompen
 
